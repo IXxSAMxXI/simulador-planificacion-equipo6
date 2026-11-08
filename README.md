@@ -18,12 +18,16 @@ SimuladorPlanificacion/
 │   ├── scheduler.h / .cpp    Motor: clase base Scheduler, Gantt, traza, validación
 │   └── algorithms/
 │       ├── fcfs.h / .cpp     First Come, First Served
-│       └── sjf.h / .cpp      Shortest Job First (no apropiativo)
+│       ├── sjf.h / .cpp      Shortest Job First (no apropiativo)
+│       ├── round_robin.h / .cpp   Round Robin con quantum configurable
+│       └── priority.h / .cpp      Prioridades (no apropiativo y apropiativo)
 ├── tests/test_core.cpp       17 pruebas automáticas (90 comprobaciones)
-└── demo/demo_motor.cpp       Demo del hito H1: Conjuntos 1 y 2 con FCFS y SJF
+├── tests/test_turnos.cpp     17 pruebas de Round Robin y Prioridades (103 comprobaciones)
+├── demo/demo_motor.cpp       Demo del hito H1: Conjuntos 1 y 2 con FCFS y SJF
+└── demo/demo_turnos.cpp      Demo de Round Robin y Prioridades (uso: demo_turnos [quantum])
 ```
 
-Las carpetas `UI/`, `Utils/` y los archivos `round_robin`, `priority` y `metrics` los agrega cada integrante (ver la sección 5).
+Las carpetas `UI/`, `Utils/` y el archivo `metrics` los agrega cada integrante (ver la sección 5).
 
 ## 2. Cómo compilar
 
@@ -54,6 +58,14 @@ Las carpetas `UI/`, `Utils/` y los archivos `round_robin`, `priority` y `metrics
 | 1 | SJF | P1 0-8 · P2 8-12 · P4 12-17 · P3 17-26 | 14,25 | 7,75 |
 | 2 | FCFS | P1 0-10 · P2 10-13 · P3 13-19 · P4 19-20 · P5 20-24 | 13,20 | 8,40 |
 | 2 | SJF | P1 0-10 · P4 10-11 · P2 11-14 · P5 14-18 · P3 18-24 | 11,40 | 6,60 |
+| 1 | Round Robin (q=2) | P1 0-2 · P2 2-4 · P3 4-6 · P1 6-8 · P4 8-10 · P2 10-12 · P3 12-14 · P1 14-16 · P4 16-18 · P3 18-20 · P1 20-22 · P4 22-23 · P3 23-26 | 19,25 | 12,75 |
+| 2 | Round Robin (q=2) | P1 0-2 · P2 2-4 · P1 4-6 · P3 6-8 · P2 8-9 · P4 9-10 · P1 10-12 · P5 12-14 · P3 14-16 · P1 16-18 · P5 18-20 · P3 20-22 · P1 22-24 | 13,00 | 8,20 |
+| 1 | Prioridad (no apropiativo) | P1 0-8 · P2 8-12 · P4 12-17 · P3 17-26 | 14,25 | 7,75 |
+| 2 | Prioridad (no apropiativo) | P1 0-10 · P2 10-13 · P4 13-14 · P5 14-18 · P3 18-24 | 11,80 | 7,00 |
+| 1 | Prioridad (apropiativo) | P1 0-1 · P2 1-5 · P4 5-10 · P1 10-17 · P3 17-26 | 13,00 | 6,50 |
+| 2 | Prioridad (apropiativo) | P1 0-2 · P2 2-5 · P1 5-6 · P4 6-7 · P1 7-14 · P5 14-18 · P3 18-24 | 9,60 | 4,80 |
+
+`test_turnos` debe terminar con **«103 de 103 comprobaciones correctas»**.
 
 Casos especiales probados: CPU ociosa al inicio y entre procesos, llegadas simultáneas, empates en SJF, un solo proceso, entradas inválidas, volver a simular la misma lista, y algoritmos mal escritos que el motor detecta.
 
@@ -82,6 +94,8 @@ Solo el `Scheduler` puede cambiar el estado de un proceso, y cualquier transici�
 - El reloj empieza en **0**. Si nadie ha llegado, el Gantt muestra un tramo `IDLE` (CPU ociosa).
 - **Llegadas simultáneas:** se atienden en el orden de la lista de entrada (orden del archivo o del registro manual).
 - **SJF:** gana la menor ráfaga; si empatan, el que llegó primero; si también llegaron juntos, el primero de la lista.
+- **Round Robin:** quantum configurable (por defecto 2; `RoundRobinScheduler(q)` lanza `std::invalid_argument` si `q <= 0`). Si un proceso llega en el mismo instante en que otro agota su quantum, el que llega entra a la cola **antes** que el desalojado. Si al agotar el quantum no hay nadie más esperando, el proceso sigue en la CPU sin desalojo.
+- **Prioridades:** número **menor = prioridad más alta**. Empates: el que llegó primero; si también llegaron juntos, el primero de la lista. `PriorityScheduler(false)` es no apropiativo y `PriorityScheduler(true)` apropiativo; en este último solo se desaloja si llega uno con prioridad **estrictamente** más alta.
 
 ## 5. Contrato para el resto del equipo
 
@@ -99,7 +113,10 @@ Solo el `Scheduler` puede cambiar el estado de un proceso, y cualquier transici�
 
 De cada `Process`: `id()`, `arrivalTime()`, `burstTime()`, `priority()`, `startTime()` (primer uso de CPU), `finishTime()`, `state()`.
 
-### Samuel · Estratega de Turnos (`round_robin.cpp`, `priority.cpp`)
+### Samuel · Estratega de Turnos (`round_robin.cpp`, `priority.cpp`) — implementado
+Clases listas para usar: `RoundRobinScheduler(quantum)` (con `quantum()` y `RoundRobinScheduler::validateQuantum(q)`, que devuelve `""` o el mensaje de error, para que la interfaz pida el quantum) y `PriorityScheduler(apropiativo)`. Las convenciones están en la sección 4.
+
+Guía original de la tarea:
 Heredar de `Scheduler`, implementar `name()`, `isPreemptive()` y `schedule()`, y agregar el `.cpp` al `CMakeLists.txt`. Herramientas disponibles dentro de `schedule()`:
 
 | Herramienta | Qué hace |
