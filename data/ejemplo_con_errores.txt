@@ -1,0 +1,16 @@
+# =============================================================================
+#  ejemplo_con_errores.txt - Archivo para probar la validación (Fase 4)
+#  Solo 3 líneas son válidas (P1, P4 y P7). Cada una de las demás tiene un
+#  error distinto que el lector debe señalar con su número de línea, sin
+#  cerrar el programa.
+# =============================================================================
+P1, 0, 5, 1
+P2 1 abc 2
+P3 2 0 1
+P4;3;2;0
+P5 -1 4 1
+P1 4 3 2
+P6 5
+P7 6 2 3
+P8 7 3 1 9
+P9 8 2.5 1

@@ -21,10 +21,14 @@ if not exist bin mkdir bin
 if not exist bin\obj mkdir bin\obj
 
 set FLAGS=/nologo /std:c++17 /EHsc /W4 /permissive- /utf-8 /O2 /I. /Fobin\obj\
-set CORE=Core\process.cpp Core\scheduler.cpp Core\algorithms\fcfs.cpp Core\algorithms\sjf.cpp
+set CORE=Core\process.cpp Core\scheduler.cpp Core\algorithms\fcfs.cpp Core\algorithms\sjf.cpp Utils\file_handler.cpp Utils\process_generator.cpp
 
 echo Compilando pruebas del motor...
 cl %FLAGS% %CORE% tests\test_core.cpp /Febin\test_core.exe
+if errorlevel 1 goto error
+
+echo Compilando pruebas de archivos y generacion de procesos...
+cl %FLAGS% %CORE% tests\test_utils.cpp /Febin\test_utils.exe
 if errorlevel 1 goto error
 
 echo Compilando demo del motor...
@@ -32,7 +36,7 @@ cl %FLAGS% %CORE% demo\demo_motor.cpp /Febin\demo_motor.exe
 if errorlevel 1 goto error
 
 echo.
-echo Listo. Ejecute bin\test_core.exe y bin\demo_motor.exe
+echo Listo. Ejecute bin\test_core.exe, bin\test_utils.exe y bin\demo_motor.exe
 exit /b 0
 
 :error
