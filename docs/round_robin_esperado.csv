@@ -1,0 +1,65 @@
+﻿Conjunto;Quantum;Convencion;ID;Llegada;Rafaga;Inicio;Fin;Retorno;Espera;Respuesta
+conjunto1.txt;2;A;P1;0;8;0;22;22;14;0
+conjunto1.txt;2;A;P2;1;4;2;12;11;7;1
+conjunto1.txt;2;A;P3;2;9;4;26;24;15;2
+conjunto1.txt;2;A;P4;3;5;8;23;20;15;5
+conjunto1.txt;2;B;P1;0;8;0;20;20;12;0
+conjunto1.txt;2;B;P2;1;4;2;12;11;7;1
+conjunto1.txt;2;B;P3;2;9;6;26;24;15;4
+conjunto1.txt;2;B;P4;3;5;8;23;20;15;5
+conjunto1.txt;4;A = B;P1;0;8;0;20;20;12;0
+conjunto1.txt;4;A = B;P2;1;4;4;8;7;3;3
+conjunto1.txt;4;A = B;P3;2;9;8;26;24;15;6
+conjunto1.txt;4;A = B;P4;3;5;12;25;22;17;9
+conjunto1.txt;6;A = B;P1;0;8;0;23;23;15;0
+conjunto1.txt;6;A = B;P2;1;4;6;10;9;5;5
+conjunto1.txt;6;A = B;P3;2;9;10;26;24;15;8
+conjunto1.txt;6;A = B;P4;3;5;16;21;18;13;13
+conjunto2.txt;2;A;P1;0;10;0;24;24;14;0
+conjunto2.txt;2;A;P2;2;3;2;9;7;4;0
+conjunto2.txt;2;A;P3;4;6;6;22;18;12;2
+conjunto2.txt;2;A;P4;6;1;9;10;4;3;3
+conjunto2.txt;2;A;P5;8;4;12;20;12;8;4
+conjunto2.txt;2;B;P1;0;10;0;20;20;10;0
+conjunto2.txt;2;B;P2;2;3;4;11;9;6;2
+conjunto2.txt;2;B;P3;4;6;8;24;20;14;4
+conjunto2.txt;2;B;P4;6;1;11;12;6;5;5
+conjunto2.txt;2;B;P5;8;4;14;22;14;10;6
+conjunto2.txt;4;A;P1;0;10;0;24;24;14;0
+conjunto2.txt;4;A;P2;2;3;4;7;5;2;2
+conjunto2.txt;4;A;P3;4;6;7;22;18;12;3
+conjunto2.txt;4;A;P4;6;1;15;16;10;9;9
+conjunto2.txt;4;A;P5;8;4;16;20;12;8;8
+conjunto2.txt;4;B;P1;0;10;0;22;22;12;0
+conjunto2.txt;4;B;P2;2;3;4;7;5;2;2
+conjunto2.txt;4;B;P3;4;6;11;24;20;14;7
+conjunto2.txt;4;B;P4;6;1;15;16;10;9;9
+conjunto2.txt;4;B;P5;8;4;16;20;12;8;8
+conjunto2.txt;6;A;P1;0;10;0;20;20;10;0
+conjunto2.txt;6;A;P2;2;3;6;9;7;4;4
+conjunto2.txt;6;A;P3;4;6;9;15;11;5;5
+conjunto2.txt;6;A;P4;6;1;15;16;10;9;9
+conjunto2.txt;6;A;P5;8;4;20;24;16;12;12
+conjunto2.txt;6;B;P1;0;10;0;19;19;9;0
+conjunto2.txt;6;B;P2;2;3;6;9;7;4;4
+conjunto2.txt;6;B;P3;4;6;9;15;11;5;5
+conjunto2.txt;6;B;P4;6;1;19;20;14;13;13
+conjunto2.txt;6;B;P5;8;4;20;24;16;12;12
+conjunto3.txt;2;A = B;P1;0;3;0;5;5;2;0
+conjunto3.txt;2;A = B;P2;0;3;2;6;6;3;2
+conjunto3.txt;2;A = B;P3;9;2;9;11;2;0;0
+conjunto3.txt;2;A = B;P4;9;4;11;19;10;6;2
+conjunto3.txt;2;A = B;P5;10;2;13;15;5;3;3
+conjunto3.txt;2;A = B;P6;11;2;15;17;6;4;4
+conjunto3.txt;4;A = B;P1;0;3;0;3;3;0;0
+conjunto3.txt;4;A = B;P2;0;3;3;6;6;3;3
+conjunto3.txt;4;A = B;P3;9;2;9;11;2;0;0
+conjunto3.txt;4;A = B;P4;9;4;11;15;6;2;2
+conjunto3.txt;4;A = B;P5;10;2;15;17;7;5;5
+conjunto3.txt;4;A = B;P6;11;2;17;19;8;6;6
+conjunto3.txt;6;A = B;P1;0;3;0;3;3;0;0
+conjunto3.txt;6;A = B;P2;0;3;3;6;6;3;3
+conjunto3.txt;6;A = B;P3;9;2;9;11;2;0;0
+conjunto3.txt;6;A = B;P4;9;4;11;15;6;2;2
+conjunto3.txt;6;A = B;P5;10;2;15;17;7;5;5
+conjunto3.txt;6;A = B;P6;11;2;17;19;8;6;6
