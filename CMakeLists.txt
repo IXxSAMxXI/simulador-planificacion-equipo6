@@ -28,8 +28,9 @@ add_library(planificador_core STATIC
     Core/scheduler.cpp
     Core/algorithms/fcfs.cpp
     Core/algorithms/sjf.cpp
-    # Core/algorithms/round_robin.cpp   (Estratega de Turnos)
-    # Core/algorithms/priority.cpp      (Estratega de Turnos)
+    Core/algorithms/round_robin.cpp     # Estratega de Turnos
+    Core/algorithms/priority.cpp        # Estratega de Turnos
+    Core/algorithms/srtf.cpp            # Estratega de Turnos (opcional)
     # Core/metrics.cpp                  (Analista de Rendimiento)
     Utils/file_handler.cpp              # Guardián de Pruebas y Archivos
     Utils/process_generator.cpp         # Guardián de Pruebas y Archivos
@@ -42,6 +43,14 @@ target_link_libraries(test_core PRIVATE planificador_core)
 
 enable_testing()
 add_test(NAME pruebas_motor COMMAND test_core)
+
+# --- Pruebas y demo de Round Robin, Prioridades y SRTF (Estratega) ---------
+add_executable(test_turnos tests/test_turnos.cpp)
+target_link_libraries(test_turnos PRIVATE planificador_core)
+add_test(NAME pruebas_turnos COMMAND test_turnos)
+
+add_executable(demo_turnos demo/demo_turnos.cpp)
+target_link_libraries(demo_turnos PRIVATE planificador_core)
 
 # --- Pruebas de archivos y generación de procesos (Guardián) ---------------
 add_executable(test_utils tests/test_utils.cpp)
