@@ -1,0 +1,11 @@
+# =============================================================================
+#  conjunto2.txt - Conjunto de prueba 2 (enunciado, sección 5.1)
+#  Formato: ID  llegada  ráfaga  prioridad   (ver docs/formato_archivos.md)
+#  Prioridad: el número menor es la más alta (por confirmar con el equipo).
+# =============================================================================
+# ID   Llegada  Ráfaga  Prioridad
+P1     0        10      2
+P2     2        3       1
+P3     4        6       3
+P4     6        1       1
+P5     8        4       2

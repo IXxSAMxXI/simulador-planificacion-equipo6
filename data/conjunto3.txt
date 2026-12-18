@@ -1,0 +1,19 @@
+# =============================================================================
+#  conjunto3.txt - Conjunto de prueba 3 (propio del Equipo 6)
+#  Formato: ID  llegada  ráfaga  prioridad   (ver docs/formato_archivos.md)
+#
+#  Diseñado para cubrir los casos especiales:
+#    - Llegadas simultáneas: P1 y P2 en t=0; P3 y P4 en t=9.
+#    - CPU ociosa: nadie está listo entre t=6 y t=9 (tramo IDLE).
+#    - Empates de ráfaga en SJF: P1/P2 (3 y 3, misma llegada) y
+#      P5/P6 (2 y 2, distinta llegada).
+#    - Empates de prioridad: P2/P4 (1) y P1/P5 (2); P6 tiene la más alta (0).
+#  Resultados esperados en docs/formato_archivos.md (sección 4).
+# =============================================================================
+# ID   Llegada  Ráfaga  Prioridad
+P1     0        3       2
+P2     0        3       1
+P3     9        2       3
+P4     9        4       1
+P5     10       2       2
+P6     11       2       0
