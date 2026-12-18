@@ -1,0 +1,170 @@
+# Guion de la demostración en vivo (15 minutos)
+
+**Equipo 6 · Coordina: José Oropeza (Guardián, responsable de la Fase 5)** · Borrador 0.1 · 18/12/2026
+
+Demostración de la semana 14 ante el Prof. Gustavo Lara Jr. Participan los cinco integrantes. Debe mostrar el simulador funcionando, la comparación de resultados, las conclusiones y las lecciones aprendidas (enunciado 11.4).
+
+> **Notas del borrador.**
+> - ⟦PENDIENTE⟧ marca lo que depende del ejecutable integrado (menú de Franco, Round Robin y Prioridades de Samuel, métricas de Paola) o de una decisión del equipo.
+> - ⟦PENDIENTE: confirmar con el profesor⟧ si los 15 minutos incluyen las diapositivas o si la presentación va aparte. Este guion supone **15 minutos de demo en vivo**, con las diapositivas solo como apoyo al inicio y al cierre.
+
+---
+
+## 1. Resumen de turnos
+
+| Tramo | Minuto | Quién | Qué se muestra | Archivo |
+|---|---|---|---|---|
+| 1 | 0:00 – 1:00 | Samuel | Presentación del equipo y del problema | Diapositivas 1-2 |
+| 2 | 1:00 – 3:30 | José | Cargar procesos: archivo, archivo con errores, al azar | `conjunto1.txt`, `ejemplo_con_errores.txt` |
+| 3 | 3:30 – 6:00 | Nadibeth | FCFS y SJF: Gantt, estados, empates y CPU ociosa | `conjunto1.txt`, `conjunto3.txt` |
+| 4 | 6:00 – 9:00 | Samuel | Round Robin (quantum 2 y 4) y Prioridades | `conjunto1.txt`, `conjunto2.txt` |
+| 5 | 9:00 – 11:30 | Paola | Tabla comparativa, gráficos y conclusión automática | `conjunto2.txt` |
+| 6 | 11:30 – 13:00 | Franco | Robustez de la interfaz: entradas inválidas | lista ya cargada |
+| 7 | 13:00 – 14:00 | José | Conclusiones y lecciones aprendidas | Diapositivas finales |
+| — | 14:00 – 15:00 | — | **Margen** para imprevistos o la primera pregunta | — |
+
+**Regla de oro:** quien habla no maneja el teclado. **Franco maneja el equipo toda la demo** (conoce el menú) y cada expositor le dicta la opción. Así no se pierde tiempo cambiando de lugar.
+
+---
+
+## 2. Guion detallado
+
+### Tramo 1 · Samuel · 0:00 – 1:00 · Presentación
+
+- Saludo y nombres con su rol (una frase cada uno, sin pasar al frente).
+- El problema: un sistema operativo debe decidir qué proceso usa la CPU, y cada algoritmo da tiempos distintos.
+- Qué hace el simulador: 4 algoritmos, Gantt, 6 métricas y una recomendación automática.
+- Hecho en C++17, compila en Windows y macOS con CMake.
+
+**Pantalla:** diapositiva de título; luego el simulador abierto en el menú principal.
+
+### Tramo 2 · José · 1:00 – 3:30 · Carga de procesos
+
+1. Cargar `data\conjunto1.txt`. Mostrar el archivo abierto en el Bloc de notas al lado: «un proceso por línea, ID, llegada, ráfaga y prioridad; las líneas con # son comentarios».
+2. Cargar `data\ejemplo_con_errores.txt`. Señalar que el programa **no se cierra**: lista las 7 líneas con error, con su número y el motivo, y carga las 3 válidas (P1, P4 y P7).
+   - Decir: «un dato con letras, una ráfaga de 0, un ID repetido o un decimal se informan uno por uno».
+3. Generar 5 procesos al azar con una semilla fija ⟦PENDIENTE: semilla elegida en el ensayo⟧ y mencionar que con la misma semilla sale la misma lista.
+4. Volver a cargar `conjunto1.txt` para el tramo siguiente.
+
+### Tramo 3 · Nadibeth · 3:30 – 6:00 · Motor, FCFS y SJF
+
+1. Ejecutar **FCFS** con el Conjunto 1. Leer el Gantt: P1 0-8, P2 8-12, P3 12-21, P4 21-26.
+   - Cifras: retorno promedio **15,25**, espera promedio **8,75**.
+2. Ejecutar **SJF** con el mismo conjunto. El orden cambia a P1, P2, **P4**, P3.
+   - Cifras: retorno **14,25**, espera **7,75**. «P4 deja de esperar detrás de P3, que es más largo».
+3. Cargar `conjunto3.txt` y ejecutar SJF para mostrar:
+   - el tramo **IDLE** de 6 a 9 (nadie ha llegado);
+   - el empate de t = 0 (P1 y P2 con ráfaga 3): gana el primero del archivo;
+   - el uso de CPU **84,21 %** por esos 3 tiempos ociosos.
+4. Si da el tiempo, mostrar la traza de estados (Nuevo → Listo → Ejecutando → Terminado) ⟦PENDIENTE: confirmar que la interfaz la muestra⟧.
+
+### Tramo 4 · Samuel · 6:00 – 9:00 · Round Robin y Prioridades
+
+1. Cargar `conjunto1.txt`. Ejecutar **Round Robin con quantum 2** y luego con **quantum 4**.
+   - Con quantum 4: Gantt P1 0-4, P2 4-8, P3 8-12, P4 12-16, P1 16-20, P3 20-24, P4 24-25, P3 25-26; retorno **18,25**, espera **11,75**.
+   - Con quantum 2: ⟦PENDIENTE: cifras según la convención A o B elegida (19,25 / 12,75 o 18,75 / 12,25)⟧.
+   - Mensaje: «con quantum más chico la respuesta mejora (2,00 contra 4,50 con la convención A), pero hay más cambios de contexto (12 contra 7)».
+2. Cargar `conjunto2.txt` y ejecutar **Prioridades** ⟦PENDIENTE: modalidad decidida⟧.
+   - Si es con desalojo: mostrar que P2 (prioridad 1) le quita la CPU a P1 en t = 2. Retorno **9,60**, espera **4,80**.
+   - Si es sin desalojo: retorno **11,80**, espera **7,00**.
+
+### Tramo 5 · Paola · 9:00 – 11:30 · Comparación y conclusión
+
+1. Con `conjunto2.txt` cargado, ejecutar la **comparación de los 4 algoritmos**.
+2. Leer la tabla comparativa y el gráfico de barras: «el mejor en espera promedio es ⟦PENDIENTE⟧».
+3. Mostrar la **conclusión automática** y explicar el criterio ⟦PENDIENTE: métrica principal y desempate que defina Paola⟧.
+4. Explicar en una frase cada métrica: retorno = fin − llegada; espera = retorno − ráfaga; respuesta = primera vez en la CPU − llegada; uso de CPU = ocupado ÷ total.
+5. Mencionar que los resultados se validaron contra Excel ⟦PENDIENTE: confirmar 100 % de coincidencia⟧.
+
+### Tramo 6 · Franco · 11:30 – 13:00 · Robustez de la interfaz
+
+Mostrar en vivo que nada cierra el programa:
+
+1. Escribir una letra en el menú principal → mensaje y vuelve a preguntar.
+2. Quantum `0` y luego `abc` → se rechaza.
+3. Crear a mano un proceso con un ID que ya existe → «Ya existe un proceso con el ID…».
+4. Cargar un archivo que no existe → «No se pudo abrir el archivo…».
+
+Cerrar con: «colores, tildes y Gantt en consola de Windows» ⟦PENDIENTE: confirmar colores ANSI y UTF-8⟧.
+
+### Tramo 7 · José · 13:00 – 14:00 · Conclusiones y lecciones
+
+- **Conclusiones** (con los números que ya se vieron):
+  - Ningún algoritmo gana siempre: depende del conjunto de procesos.
+  - SJF y Prioridades con desalojo bajan la espera, pero pueden postergar a los procesos largos o de baja prioridad.
+  - Round Robin reparte mejor la CPU (mejor respuesta), a cambio de más cambios de contexto.
+- **Lecciones aprendidas** ⟦PENDIENTE: acordar 3 en el ensayo⟧. Propuestas:
+  - Fijar las convenciones (empates, quantum, prioridad) **antes** de programar: cambian los resultados.
+  - Validar contra cálculos independientes (Excel y script) encontró diferencias a tiempo.
+  - Trabajar con ramas y pull requests revisados evitó romper lo que ya funcionaba.
+- Agradecer e invitar a preguntas.
+
+---
+
+## 3. Preguntas probables y quién responde
+
+| Pregunta | Responde | Respuesta corta |
+|---|---|---|
+| ¿Qué pasa si dos procesos llegan al mismo tiempo? | Nadibeth | Se atienden en el orden de la lista; en SJF el empate se rompe por llegada y luego por orden. |
+| ¿Por qué el uso de CPU no es 100 %? | Paola | Porque hubo tiempos sin procesos listos (IDLE), y el reloj se cuenta desde 0. |
+| ¿Cómo eligieron el quantum? | Samuel | Es configurable; probamos 2, 4 y 6 y mostramos el efecto en respuesta y cambios de contexto. |
+| ¿Qué pasa con un archivo mal escrito? | José | Se cargan las líneas válidas y cada error se informa con su número de línea; el programa no se cierra. |
+| ¿Cómo saben que los resultados están bien? | José y Paola | 200 comprobaciones automáticas, cálculos a mano y la hoja de Excel. |
+| ¿Por qué consola y no interfaz gráfica? | Franco | ⟦PENDIENTE: usar el motivo del anteproyecto (2.4.3), donde se descartó Dear ImGui⟧. Se compensó con colores, Gantt y gráficos en texto. |
+| ¿Hay inanición en Prioridades? | Samuel | Sí puede haberla: un proceso de baja prioridad puede esperar mucho. Se resolvería con envejecimiento (no implementado). |
+
+---
+
+## 4. Plan B
+
+| Si falla… | Entonces… | Responsable |
+|---|---|---|
+| El equipo del aula no abre el ejecutable | Usar la laptop de respaldo con el paquete ya probado | José |
+| Falta la carpeta `data` o una ruta | Escribir la ruta completa; copia de `data` en el escritorio y en la memoria USB | José |
+| El programa se cierra o da un resultado raro | Seguir con la **grabación de la demo completa** (video de 15 min) desde el minuto del tramo | Franco |
+| No hay proyector o no hay internet | Todo funciona sin internet; las diapositivas están en PDF en la USB | Samuel |
+| Se acaba el tiempo | Saltar el paso 4 del tramo 3 y el paso 3 del tramo 2; nunca saltar el tramo 5 (comparación) | José (cronometra) |
+
+**Copias del paquete:** memoria USB, Google Drive del equipo y la laptop de respaldo. Debe incluir el ejecutable, la carpeta `data`, las diapositivas en PDF, el manual en PDF y el video de respaldo.
+
+---
+
+## 5. Listas de verificación
+
+### Una semana antes
+- [ ] Ejecutable integrado en `main` y compilado en Windows (punto 22 del plan).
+- [ ] Decididas las convenciones de Round Robin y Prioridades, y el criterio del mejor algoritmo; reemplazar las ⟦PENDIENTE⟧ de este guion.
+- [ ] Paquete armado y probado en **el equipo donde será la demo** o en uno igual (FAQ 9).
+- [ ] Grabar el video de respaldo.
+
+### Ensayos
+- [ ] **Ensayo 1** (con todos, cronometrado): seguir el guion tal cual y anotar el tiempo real de cada tramo.
+- [ ] Ajustar los tramos que se pasen de tiempo.
+- [ ] **Ensayo 2** (completo, en el equipo de la demo si es posible), incluido un fallo simulado para practicar el plan B.
+
+### El día de la demo (30 minutos antes)
+- [ ] Copiar el paquete al equipo y abrir el simulador una vez.
+- [ ] Ampliar la fuente de la consola (que se lea desde el fondo del aula).
+- [ ] Abrir `data\conjunto1.txt` en el Bloc de notas, listo al lado.
+- [ ] Diapositivas abiertas en la primera página.
+- [ ] Celulares en silencio; José con el cronómetro.
+
+---
+
+## 6. Cifras de referencia
+
+Para decir en voz alta sin buscarlas. Fuentes: README, `docs/formato_archivos.md`, `docs/round_robin_esperado.md` y `docs/prioridades_esperado.md`.
+
+| Conjunto | Algoritmo | Retorno prom. | Espera prom. | Respuesta prom. | Uso CPU |
+|---|---|---|---|---|---|
+| 1 | FCFS | 15,25 | 8,75 | 8,75 | 100,00 % |
+| 1 | SJF | 14,25 | 7,75 | 7,75 | 100,00 % |
+| 1 | Round Robin q = 4 | 18,25 | 11,75 | 4,50 | 100,00 % |
+| 1 | Prioridades con desalojo | 13,00 | 6,50 | 4,25 | 100,00 % |
+| 2 | FCFS | 13,20 | 8,40 | 8,40 | 100,00 % |
+| 2 | SJF | 11,40 | 6,60 | 6,60 | 100,00 % |
+| 2 | Prioridades con desalojo | 9,60 | 4,80 | 4,00 | 100,00 % |
+| 2 | Prioridades sin desalojo | 11,80 | 7,00 | 7,00 | 100,00 % |
+| 3 | SJF | 4,67 | 2,00 | 2,00 | 84,21 % |
+
+Prioridades: número menor = prioridad más alta. Las cifras de Round Robin con quantum 2 y de Prioridades dependen de las decisiones pendientes.
