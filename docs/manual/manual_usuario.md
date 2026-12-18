@@ -2,10 +2,10 @@
 
 **Universidad Católica Andrés Bello · Facultad de Ingeniería · Sistemas Operativos**
 **Profesor:** Gustavo Lara Jr. · **Equipo 6:** Franco Luca Medina, José Oropeza, Nadibeth Buiz, Paola Zambrano y Samuel Parra
-**Versión:** borrador 0.1 (18/12/2026) · **Redacción:** José Oropeza (Guardián de Pruebas y Archivos)
+**Versión:** borrador 0.2 (18/12/2026) · **Redacción:** José Oropeza (Guardián de Pruebas y Archivos) y Samuel Parra (Estratega de Turnos)
 
 > **Notas del borrador (se eliminan en la versión final).**
-> - Las partes marcadas con ⟦PENDIENTE⟧ dependen de módulos que aún no están en el repositorio: el menú (`UI/interface.cpp`, Franco), las tablas y el Gantt (`UI/results_display.cpp`, Franco), Round Robin y Prioridades (Samuel) y las métricas (`Core/metrics.cpp`, Paola).
+> - Las partes marcadas con ⟦PENDIENTE⟧ dependen de módulos que aún no están en el repositorio: el menú (`UI/interface.cpp`, Franco), las tablas y el Gantt (`UI/results_display.cpp`, Franco) y las métricas (`Core/metrics.cpp`, Paola).
 > - Las capturas las toma Franco (punto 25 del plan); cada lugar está marcado con ⟦CAPTURA⟧.
 > - Extensión objetivo: 6 a 8 páginas en PDF (rango «Excelente» de la rúbrica).
 
@@ -29,9 +29,13 @@ El simulador muestra cómo un sistema operativo decide qué proceso usa la CPU e
 | **FCFS** (First Come, First Served) | No apropiativo | Atiende a los procesos en el orden en que llegan. |
 | **SJF** (Shortest Job First) | No apropiativo | Entre los procesos listos, elige el de ráfaga más corta. |
 | **Round Robin** | Apropiativo | Cada proceso usa la CPU como máximo un *quantum* y vuelve al final de la cola. |
-| **Prioridades** | ⟦PENDIENTE: con o sin desalojo⟧ | Elige el proceso de mayor prioridad. ⟦PENDIENTE: confirmar que el número menor es la prioridad más alta⟧ |
+| **Prioridades** | No apropiativo o apropiativo | Elige el proceso listo de mayor prioridad (**número menor = prioridad más alta**, con `0` como máxima). |
+| **SRTF** *(opcional)* | Apropiativo | Versión apropiativa de SJF: siempre ejecuta el proceso listo con menor tiempo restante. |
 
-Reglas de desempate comunes: si dos procesos llegan al mismo tiempo, se atienden en el orden de la lista (el orden del archivo o en que se crearon). En SJF, si dos ráfagas son iguales, gana el que llegó primero.
+Reglas y convenciones comunes:
+- **Llegadas simultáneas:** se atienden en el orden de la lista (el orden del archivo o en que se crearon).
+- **Empates en SJF, Prioridades y SRTF:** gana el que llegó primero; si también llegaron juntos, el primero de la lista. En los modos apropiativos (Prioridades y SRTF), un empate **no** desaloja al proceso en ejecución; solo desaloja un criterio estrictamente mejor.
+- **Round Robin (convención A):** si un proceso llega en el mismo instante en que otro agota su *quantum*, el recién llegado entra a la cola **antes** que el desalojado. Si al agotarse el *quantum* no hay nadie más esperando, el proceso continúa en la CPU sin desalojo.
 
 ### 1.3 Métricas que calcula
 
@@ -126,9 +130,9 @@ Hay tres formas de crear la lista de procesos:
 
 ### 4.3 Elegir el algoritmo y configurarlo
 
-- Elegir FCFS, SJF, Round Robin o Prioridades.
-- En **Round Robin** se pide el *quantum*: un número entero mayor que 0. ⟦PENDIENTE: valor máximo permitido⟧
-- En **Prioridades** se usan las prioridades de cada proceso. ⟦PENDIENTE: convención y modalidad⟧
+- Elegir FCFS, SJF, Round Robin, Prioridades (no apropiativo o apropiativo) o SRTF (opcional).
+- En **Round Robin** se pide el *quantum*: un número entero mayor que `0` (por defecto `2`; valores típicos `2`, `4` y `6`). El parámetro se valida antes de ejecutar mediante `RoundRobinScheduler::validateQuantum()` y se puede cambiar dinámicamente con `setQuantum()`.
+- En **Prioridades** se usan las prioridades de cada proceso (**número menor = prioridad más alta**, `0` es la máxima) y se puede elegir entre modalidad **no apropiativa** o **apropiativa** (`setPreemptive()`).
 
 ### 4.4 Ejecutar y leer los resultados
 
@@ -232,9 +236,30 @@ Retorno promedio **14,25** · Espera promedio **7,75**. SJF baja la espera prome
 
 Retorno promedio **4,67** · Espera promedio **2,00** · Uso de CPU **84,21 %** (16 unidades ocupadas de 19).
 
-### 6.4 Round Robin y Prioridades
+### 6.4 Round Robin, Prioridades y SRTF
 
-⟦PENDIENTE: ejemplo con el Conjunto 1 y quantum 2, 4 y 6, y ejemplo de Prioridades, con los valores validados en la hoja de Excel de Paola⟧
+#### Round Robin con el Conjunto 1 (`q = 2`, `4` y `6`, convención A)
+
+| Quantum | Diagrama de Gantt | Retorno prom. | Espera prom. | Respuesta prom. | Cambios |
+|---|---|---|---|---|---|
+| `q = 2` | `P1[0-2] P2[2-4] P3[4-6] P1[6-8] P4[8-10] P2[10-12] P3[12-14] P1[14-16] P4[16-18] P3[18-20] P1[20-22] P4[22-23] P3[23-26]` | **19,25** | **12,75** | **2,00** | 12 |
+| `q = 4` | `P1[0-4] P2[4-8] P3[8-12] P4[12-16] P1[16-20] P3[20-24] P4[24-25] P3[25-26]` | **18,25** | **11,75** | **4,50** | 7 |
+| `q = 6` | `P1[0-6] P2[6-10] P3[10-16] P4[16-21] P1[21-23] P3[23-26]` | **18,50** | **12,00** | **6,50** | 5 |
+
+Un quantum pequeño (`q = 2`) reduce el **tiempo promedio de respuesta** a **2,00**, ideal para interactividad, pero genera **12 cambios de contexto**. Al crecer el quantum (`q = 4` y `q = 6`), bajan los cambios de contexto (`7` y `5`) y el comportamiento se acerca al de FCFS.
+
+#### Prioridades y SRTF con el Conjunto 2 (`P1..P5`, uso de CPU 100,00 %)
+
+| Algoritmo | Diagrama de Gantt | Retorno prom. | Espera prom. | Respuesta prom. | Cambios |
+|---|---|---|---|---|---|
+| Prioridad (no aprop.) | `P1[0-10] P2[10-13] P4[13-14] P5[14-18] P3[18-24]` | **11,80** | **7,00** | **7,00** | 4 |
+| Prioridad (aprop.) | `P1[0-2] P2[2-5] P1[5-6] P4[6-7] P1[7-14] P5[14-18] P3[18-24]` | **9,60** | **4,80** | **4,00** | 6 |
+| SRTF *(opcional)* | `P1[0-2] P2[2-5] P3[5-6] P4[6-7] P3[7-12] P5[12-16] P1[16-24]` | **8,80** | **4,00** | **1,00** | 6 |
+
+- En **Prioridad apropiativa**, `P2` (prioridad 1) desaloja a `P1` (prioridad 2) en t = 2 y `P4` (prioridad 1) vuelve a desalojarlo en t = 6; en t = 8 llega `P5` con la misma prioridad 2 que `P1`, así que `P1` no es desalojado.
+- **SRTF** logra los menores promedios de retorno (**8,80**), espera (**4,00**) y respuesta (**1,00**) del conjunto, confirmando su optimalidad teórica.
+
+*(El detalle por proceso de los Conjuntos 1, 2 y 3 se encuentra en `docs/round_robin_esperado.md` y `docs/prioridades_esperado.md`, listo para cotejar 100 % con la hoja de Excel de Paola.)*
 
 ---
 
