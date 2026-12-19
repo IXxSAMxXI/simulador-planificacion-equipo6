@@ -12,20 +12,25 @@
 //      - entradas inválidas: cada error se informa con su línea y el
 //        programa sigue (criterio de la Fase 2),
 //      - guardar y volver a leer una lista,
-//      - creación manual y generación aleatoria de procesos.
+//      - creación manual y generación aleatoria de procesos,
+//      - exportación de resultados a .txt y .csv (Utils/result_exporter).
 //
 //    Uso: test_utils [carpeta_de_datos]. Por omisión busca la carpeta data
 //    del proyecto. Devuelve 0 si todo pasa y 1 si algo falla.
 // =============================================================================
 #include "Core/algorithms/fcfs.h"
 #include "Core/algorithms/sjf.h"
+#include "Core/metrics.h"
 #include "Core/process.h"
 #include "Core/scheduler.h"
 #include "Utils/file_handler.h"
 #include "Utils/process_generator.h"
+#include "Utils/result_exporter.h"
 
 #include <cmath>
 #include <cstdio>
+#include <fstream>
+#include <iterator>
 #include <functional>
 #include <iostream>
 #include <set>
@@ -458,6 +463,118 @@ int main(int argc, char* argv[]) {
         cfg.idPrefix = "P ";
         check(contains(gen.generate(cfg, list), "prefijo"), "prefijo con espacio");
         check(listString(list) == "Z(0,1,0)", "la lista no cambió");
+    });
+
+    // =========================================================================
+    //  Exportación de resultados (.txt y .csv)
+    // =========================================================================
+    // FCFS y SJF sobre el Conjunto 1: 15,25 / 8,75 y 14,25 / 7,75 (calculados
+    // a mano en la bitácora); gana SJF por menor espera promedio.
+    const auto conjunto1Results = [] {
+        const std::vector<Process> list = loadOk("conjunto1.txt");
+        FCFSScheduler fcfs;
+        SJFScheduler sjf;
+        return std::vector<SystemMetrics>{computeMetrics(fcfs.run(list)), computeMetrics(sjf.run(list))};
+    };
+
+    runTest("Exportar informe .txt: procesos, métricas y conclusión", [&] {
+        const std::vector<SystemMetrics> results = conjunto1Results();
+        std::ostringstream out;
+        ResultExporter::writeText(out, results, "Conjunto 1");
+        const std::string text = out.str();
+        check(contains(text, "Resultados de la simulación: Conjunto 1"), "título");
+        check(contains(text, "Algoritmos: FCFS, SJF"), "lista de algoritmos");
+        check(contains(text, "Retorno promedio    : 15,25"), "retorno FCFS 15,25");
+        check(contains(text, "Espera promedio     : 8,75"), "espera FCFS 8,75");
+        check(contains(text, "Retorno promedio    : 14,25"), "retorno SJF 14,25");
+        check(contains(text, "Espera promedio     : 7,75"), "espera SJF 7,75");
+        check(contains(text, "Comparación (de mejor a peor)"), "tabla comparativa");
+        check(contains(text, "Conclusión: " + chooseBestAlgorithm(results).conclusion),
+              "misma conclusión que chooseBestAlgorithm");
+        check(text.find("\nSJF ") < text.find("\nFCFS ", text.find("Comparación")),
+              "SJF primero en la comparación");
+        for (const ProcessMetrics& p : results[0].processes) {
+            check(contains(text, "\n" + p.processId + " "), "fila del proceso " + p.processId);
+        }
+        // Columnas alineadas aunque "Ráfaga" tenga acento: la fila de títulos
+        // y la del primer proceso miden lo mismo en caracteres.
+        std::istringstream lines(text);
+        std::string line, header;
+        while (std::getline(lines, line) && header.empty()) {
+            if (line.rfind("Proceso", 0) == 0) header = line;
+        }
+        std::getline(lines, line);
+        std::size_t headerChars = 0, rowChars = 0;
+        for (unsigned char c : header) headerChars += (c & 0xC0) != 0x80;
+        for (unsigned char c : line) rowChars += (c & 0xC0) != 0x80;
+        checkEq(static_cast<long long>(rowChars), static_cast<long long>(headerChars),
+                "columnas alineadas con acentos");
+
+        std::ostringstream single;
+        ResultExporter::writeText(single, {results[0]});
+        check(!contains(single.str(), "Comparación"), "un solo algoritmo: sin comparación");
+        check(contains(single.str(), "Resultados de la simulación\n"), "sin título opcional");
+    });
+
+    runTest("Exportar .csv para Excel: BOM, punto y coma, coma decimal", [&] {
+        const std::vector<SystemMetrics> results = conjunto1Results();
+        std::ostringstream out;
+        ResultExporter::writeCsv(out, results);
+        const std::string csv = out.str();
+        check(csv.rfind("\xEF\xBB\xBF" "Algoritmo;Proceso;Llegada;Ráfaga;", 0) == 0, "BOM y títulos");
+        std::istringstream lines(csv.substr(3));
+        std::string line;
+        std::vector<std::string> all;
+        while (std::getline(lines, line)) {
+            check(!line.empty() && line.back() == '\r', "línea con CRLF");
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            all.push_back(line);
+        }
+        const std::size_t perAlgorithm = results[0].processes.size();
+        // títulos + 2 x procesos + línea vacía + títulos del resumen + 2 filas
+        checkEq(static_cast<long long>(all.size()), static_cast<long long>(1 + 2 * perAlgorithm + 1 + 1 + 2),
+                "cantidad de líneas");
+        check(all[1 + 2 * perAlgorithm].empty(), "línea vacía entre los dos bloques");
+        const std::string& p1 = results[0].processes[0].processId;
+        check(all[1].rfind("FCFS;" + p1 + ";", 0) == 0, "primera fila de procesos");
+        check(all[all.size() - 2].rfind("FCFS;15,25;8,75;", 0) == 0, "resumen FCFS: " + all[all.size() - 2]);
+        check(all.back().rfind("SJF;14,25;7,75;", 0) == 0, "resumen SJF: " + all.back());
+        check(all[all.size() - 2].substr(all[all.size() - 2].rfind(';')) == ";2", "FCFS en posición 2");
+        check(all.back().substr(all.back().rfind(';')) == ";1", "SJF en posición 1");
+
+        // Nombres con separador o comillas van entre comillas (RFC 4180).
+        std::vector<SystemMetrics> odd = {results[0]};
+        odd[0].algorithm = "RR; \"q\"=4";
+        std::ostringstream oddOut;
+        ResultExporter::writeCsv(oddOut, odd);
+        check(contains(oddOut.str(), "\"RR; \"\"q\"\"=4\";"), "campo con ; y comillas escapado");
+    });
+
+    runTest("Guardar resultados en disco: .txt, .csv y errores", [&] {
+        const std::vector<SystemMetrics> results = conjunto1Results();
+        const auto readAll = [](const std::string& path) {
+            std::ifstream in(path, std::ios::binary);
+            return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        };
+        const std::string txt = dataFile("_prueba_resultados.TXT");
+        check(ResultExporter::save(txt, results, "Conjunto 1").empty(), "se guarda el .TXT (mayúsculas)");
+        std::ostringstream expectedTxt;
+        ResultExporter::writeText(expectedTxt, results, "Conjunto 1");
+        check(readAll(txt) == expectedTxt.str(), "el archivo .txt tiene el informe");
+        std::remove(txt.c_str());
+
+        const std::string csv = dataFile("_prueba_resultados.csv");
+        check(ResultExporter::save(csv, results).empty(), "se guarda el .csv");
+        std::ostringstream expectedCsv;
+        ResultExporter::writeCsv(expectedCsv, results);
+        check(readAll(csv) == expectedCsv.str(), "el archivo .csv tiene la tabla");
+        std::remove(csv.c_str());
+
+        check(contains(ResultExporter::save(csv, {}), "No hay resultados"), "sin resultados");
+        check(contains(ResultExporter::save(dataFile("_x.xlsx"), results), ".txt"), "extensión no admitida");
+        check(contains(ResultExporter::save(dataFile("sin_extension"), results), ".csv"), "sin extensión");
+        check(contains(ResultExporter::save(g_dataDir + "/no_existe/x/r.txt", results), "No se pudo crear"),
+              "carpeta inexistente");
     });
 
     std::cout << "\n" << (g_checks - g_failures) << " de " << g_checks << " comprobaciones correctas.\n";

@@ -55,7 +55,22 @@ Otras funciones: `FileHandler::saveProcesses(ruta, lista)` guarda con el mismo f
 - **Manual:** `ProcessGenerator::addProcess`, `editProcess`, `removeProcess` validan los datos y que el ID no se repita; devuelven `""` o el mensaje de error. `suggestId(lista)` propone el siguiente ID libre (`P3` si existen `P1` y `P2`).
 - **Aleatoria:** `ProcessGenerator gen(semilla); gen.generate(config, lista)`. `GeneratorConfig` fija cantidad (1-100) y rangos de llegada, ráfaga y prioridad (máximo 10 000). Los procesos salen ordenados por llegada y numerados `P1..Pn`; con `firstAtZero` (activo por omisión) el primero llega en t = 0. Con la misma semilla se obtiene la misma lista en el mismo compilador (MSVC y Clang pueden dar listas distintas); `gen.seed()` permite mostrarla para repetir una demostración.
 
-## 4. Conjuntos de prueba y resultados esperados
+## 4. Exportar resultados (`Utils/result_exporter.h`)
+
+Mejora opcional (punto 31 del plan). Guarda los resultados de una o varias simulaciones para entregarlos o abrirlos en Excel:
+
+```cpp
+std::vector<SystemMetrics> resultados = {computeMetrics(fcfs.run(lista)), computeMetrics(sjf.run(lista))};
+std::string error = ResultExporter::save("resultados.csv", resultados, "Conjunto 1");
+if (!error.empty()) { /* mostrar el error; "" = se guardó bien */ }
+```
+
+- **`.txt`:** informe legible. Por cada algoritmo trae la tabla de procesos (llegada, ráfaga, prioridad, inicio, fin, retorno, espera, respuesta) y las métricas del sistema. Con dos o más algoritmos agrega la tabla comparativa de mejor a peor y la misma conclusión que muestra el Panel de Resultados.
+- **`.csv`:** hecho para Excel en español: separador `;`, coma decimal y BOM UTF-8 para los acentos. Tiene dos bloques separados por una línea vacía: una fila por proceso y algoritmo, y una fila de resumen por algoritmo con su posición en la comparación.
+- **Errores:** sin resultados, extensión distinta de `.txt`/`.csv` (no importan las mayúsculas) o archivo que no se pudo crear. En los tres casos devuelve el mensaje y no lanza excepciones.
+- Los números salen con `formatDecimal`, así coinciden con los que se ven en pantalla. `writeText(flujo, …)` y `writeCsv(flujo, …)` escriben en cualquier flujo, por ejemplo para mostrar el informe en la consola.
+
+## 5. Conjuntos de prueba y resultados esperados
 
 Los conjuntos 1 y 2 son los del enunciado (sección 5.1); sus resultados de FCFS y SJF son los verificados en el README (Conjunto 1: 15,25 / 8,75 y 14,25 / 7,75; Conjunto 2: 13,20 / 8,40 y 11,40 / 6,60).
 
@@ -79,6 +94,6 @@ Resultados calculados a mano y comprobados por `test_utils`:
 
 Por proceso (retorno / espera): FCFS P1 3/0, P2 6/3, P3 2/0, P4 6/2, P5 7/5, P6 8/6 · SJF P1 3/0, P2 6/3, P3 2/0, P4 10/6, P5 3/1, P6 4/2.
 
-Round Robin (quantum 2, 4 y 6) y Prioridades se agregarán cuando estén `round_robin.cpp` y `priority.cpp` y se acuerden sus convenciones; esos valores deben coincidir con la hoja de Excel de la Analista.
+Los valores esperados de Round Robin (quantum 2, 4 y 6) y de Prioridades (con y sin desalojo) están en `docs/round_robin_esperado.md` y `docs/prioridades_esperado.md`; coinciden con el código y con la hoja de Excel de la Analista.
 
 `data/ejemplo_con_errores.txt` tiene 3 líneas válidas (P1, P4, P7) y 7 con un error distinto cada una (líneas 8, 9, 11, 12, 13, 15 y 16), para la prueba de entradas inválidas y la demostración.

@@ -25,11 +25,12 @@ simulador-planificacion-equipo6/
 │       └── srtf.h / .cpp         SRTF, SJF apropiativo, opcional (Estratega)
 ├── Utils/                    Guardián de Pruebas y Archivos
 │   ├── file_handler.h / .cpp       Lectura y guardado de listas de procesos
-│   └── process_generator.h / .cpp  Creación manual y aleatoria de procesos
+│   ├── process_generator.h / .cpp  Creación manual y aleatoria de procesos
+│   └── result_exporter.h / .cpp    Exportar resultados a .txt y .csv (Excel)
 ├── data/                     conjunto1-3.txt y ejemplo_con_errores.txt
 ├── tests/
 │   ├── test_core.cpp         Motor, FCFS y SJF: 90 comprobaciones
-│   ├── test_utils.cpp        Archivos y generador: 110 comprobaciones
+│   ├── test_utils.cpp        Archivos, generador y exportación: 159 comprobaciones
 │   ├── test_turnos.cpp       Round Robin, Prioridades y SRTF: 351 comprobaciones
 │   └── test_metrics.cpp      Métricas y mejor algoritmo: 447 comprobaciones
 ├── demo/
@@ -77,7 +78,7 @@ simulador-planificacion-equipo6/
 
 ## 3. Resultados verificados
 
-Las cuatro pruebas deben pasar completas: `test_core` (90), `test_utils` (110), `test_turnos` (351) y `test_metrics` (447), **998 comprobaciones** en total. Además, los 8 algoritmos (FCFS, SJF, RR con q = 1, 2 y 3, Prioridades con y sin desalojo y SRTF) se compararon contra una implementación de referencia independiente en 6000 listas de procesos aleatorias, sin ninguna diferencia. Los valores esperados de FCFS y SJF se calcularon a mano:
+Las cuatro pruebas deben pasar completas: `test_core` (90), `test_utils` (159), `test_turnos` (351) y `test_metrics` (447), **1047 comprobaciones** en total. Además, los 8 algoritmos (FCFS, SJF, RR con q = 1, 2 y 3, Prioridades con y sin desalojo y SRTF) se compararon contra una implementación de referencia independiente en 6000 listas de procesos aleatorias, sin ninguna diferencia. Los valores esperados de FCFS y SJF se calcularon a mano:
 
 | Conjunto | Algoritmo | Orden de ejecución (Gantt) | Retorno prom. | Espera prom. |
 |---|---|---|---|---|
@@ -168,6 +169,7 @@ Con `ScheduleResult` se calculan las 6 métricas del enunciado:
 - Crear procesos con `Process(id, llegada, ráfaga, prioridad)`.
 - Para avisar errores de una línea del archivo sin excepciones, usar `Process::validate(...)`: devuelve `""` si los datos son válidos o el mensaje del error.
 - Los ID no pueden tener espacios, comas ni punto y coma.
+- Para el botón *Exportar resultados*: `ResultExporter::save(ruta, resultados, "Conjunto 1")` con las `SystemMetrics` de cada algoritmo. Devuelve `""` o el mensaje de error; el formato sale de la extensión (`.txt` informe, `.csv` Excel). Ver `docs/formato_archivos.md`, sección 4.
 
 ## 6. Referencias
 
