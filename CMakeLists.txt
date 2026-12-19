@@ -52,3 +52,17 @@ add_test(NAME pruebas_utils COMMAND test_utils)
 # --- Demostración del hito H1 --------------------------------------------
 add_executable(demo_motor demo/demo_motor.cpp)
 target_link_libraries(demo_motor PRIVATE planificador_core)
+
+# --- Simulador completo (ejecutable de entrega) ----------------------------
+#  Se crea solo cuando existe main.cpp en la raíz (Diseñador de la Consola).
+#  Toma automáticamente todos los .cpp de UI/, así que agregar un archivo de
+#  interfaz no requiere tocar este bloque. Hasta entonces, la compilación sigue
+#  funcionando igual que antes.
+#  CONFIGURE_DEPENDS hace que CMake vuelva a revisar estas carpetas en cada
+#  compilación (F7), sin tener que reconfigurar a mano.
+file(GLOB SIMULADOR_MAIN CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/main.cpp")
+file(GLOB UI_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/UI/*.cpp")
+if(SIMULADOR_MAIN)
+    add_executable(simulador ${SIMULADOR_MAIN} ${UI_SOURCES})
+    target_link_libraries(simulador PRIVATE planificador_core)
+endif()
