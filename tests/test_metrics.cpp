@@ -429,6 +429,34 @@ int main(int argc, char* argv[]) {
         check(formatPercent(100.0) == "100,00 %", "porcentaje");
     });
 
+    // Bitácora, fallo 1: promedios k/n que terminan en 5 en la tercera cifra y
+    // no tienen representación binaria exacta (por ejemplo, con 40 u 80
+    // procesos) se redondeaban hacia abajo. Se comparan con el redondeo exacto
+    // "mitad hacia arriba" (el de Excel) en todos los k/n con n <= 100.
+    runTest("Redondeo de promedios k/n igual a Excel (n <= 100)", [] {
+        check(formatDecimal(23.0 / 40.0) == "0,58", "23/40 = 0,575 -> 0,58");
+        check(formatDecimal(41.0 / 40.0) == "1,03", "41/40 = 1,025 -> 1,03");
+        check(formatDecimal(343.0 / 40.0) == "8,58", "343/40 = 8,575 -> 8,58");
+        check(formatDecimal(-23.0 / 40.0) == "-0,58", "negativo simétrico");
+        long long differences = 0;
+        std::string firstBad;
+        for (long long n = 1; n <= 100; ++n) {
+            for (long long k = 0; k <= n * 200; ++k) {
+                const long long exact = (200 * k + n) / (2 * n);  // centésimas exactas
+                std::string expected = std::to_string(exact / 100) + ",";
+                expected += static_cast<char>('0' + (exact % 100) / 10);
+                expected += static_cast<char>('0' + exact % 10);
+                if (formatDecimal(static_cast<double>(k) / static_cast<double>(n)) != expected) {
+                    if (differences++ == 0) {
+                        firstBad = std::to_string(k) + "/" + std::to_string(n);
+                    }
+                }
+            }
+        }
+        checkEq(differences, 0, "promedios mal redondeados (primero: " +
+                                    (firstBad.empty() ? std::string("ninguno") : firstBad) + ")");
+    });
+
     runTest("Errores: sin procesos o sin resultados", [] {
         bool threw = false;
         try { computeMetrics(ScheduleResult{}); } catch (const std::invalid_argument&) { threw = true; }

@@ -154,9 +154,20 @@ protected:
     const std::vector<Process>& processes() const noexcept { return procs_; }
 
 private:
+    // Revisa la lista antes de simular: que no esté vacía, que los ID no se
+    // repitan y que llegada + ráfagas quepan en un int. Lanza invalid_argument.
     void validateInput(const std::vector<Process>& input) const;
+
+    // Revisa el resultado después de simular: todos terminados, Gantt continuo
+    // desde 0 y cada proceso con exactamente su ráfaga. Lanza logic_error si
+    // el algoritmo dejó algo incoherente.
     void verifyResult() const;
+
+    // Agrega el tramo [start, end) al Gantt; si el tramo anterior es del mismo
+    // proceso y termina en 'start', los une en uno solo.
     void addSlice(const std::string& id, int start, int end);
+
+    // Guarda en la traza un cambio de estado de 'p' en el instante 'time'.
     void logEvent(int time, const Process& p, ProcessState from, ProcessState to);
 
     std::vector<Process> procs_;            // copia de trabajo de los procesos

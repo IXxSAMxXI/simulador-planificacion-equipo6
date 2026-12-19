@@ -15,6 +15,7 @@ Registro de cada corrida de pruebas y de cada fallo encontrado. Un fallo se anot
 | 19/12/2026 | Ídem | `test_core` 90 · `test_utils` 110 · `test_turnos` 351 · `test_metrics` 442 | **993 de 993** correctas | José |
 | 19/12/2026 | Ídem | `demo_turnos` | Corre completa, sin errores | José |
 | 19/12/2026 | Ídem | Los 8 algoritmos del código real (FCFS, SJF, SRTF, RR q = 2/4/6, Prioridades con y sin desalojo) sobre `conjunto1-3.txt`, cotejados con `docs/round_robin_esperado.md` y `docs/prioridades_esperado.md` | Las 24 corridas coinciden en retorno, espera, respuesta, uso de CPU y cambios de contexto | José |
+| 19/12/2026 | Windows 11 x64 · MSVC 19.29 · `build.bat` desde cero | Corrección del fallo 1 y comentarios del motor: 4 pruebas | 0 advertencias; `test_core` 90 · `test_utils` 110 · `test_turnos` 351 · `test_metrics` 447 → **998 de 998** | José |
 
 Pendiente: repetir con MSVC de VS 2026 Build Tools (plataforma de entrega) y con Apple Clang en macOS.
 
@@ -22,7 +23,7 @@ Pendiente: repetir con MSVC de VS 2026 Build Tools (plataforma de entrega) y con
 
 | # | Fecha | Módulo | Descripción y cómo reproducirlo | Gravedad | Estado | Corrección |
 |---|---|---|---|---|---|---|
-| — | — | — | Sin fallos del simulador registrados todavía. | — | — | — |
+| 1 | 19/12/2026 | `Core/metrics.cpp` (`formatDecimal`, `toHundredths`) | Algunos promedios k/n que terminan en 5 en la tercera cifra se redondeaban hacia abajo: 23/40 = 0,575 se mostraba «0,57» (Excel: 0,58). Pasa con listas de 40 u 80 procesos (574 casos con n ≤ 100); no con los conjuntos 1-3. Se reproduce con `formatDecimal(23.0 / 40.0)`. | Media | Corregido | Margen relativo de 1e-12 antes de `llround()`; prueba nueva en `test_metrics.cpp` que barre todos los k/n con n ≤ 100 (ver `docs/revision_comentarios.md`). |
 
 Gravedad: **Alta** (cierra el programa o da resultados incorrectos), **Media** (mensaje confuso o dato mal validado), **Baja** (presentación).
 

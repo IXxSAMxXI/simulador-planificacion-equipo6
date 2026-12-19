@@ -31,7 +31,7 @@ simulador-planificacion-equipo6/
 │   ├── test_core.cpp         Motor, FCFS y SJF: 90 comprobaciones
 │   ├── test_utils.cpp        Archivos y generador: 110 comprobaciones
 │   ├── test_turnos.cpp       Round Robin, Prioridades y SRTF: 351 comprobaciones
-│   └── test_metrics.cpp      Métricas y mejor algoritmo: 442 comprobaciones
+│   └── test_metrics.cpp      Métricas y mejor algoritmo: 447 comprobaciones
 ├── demo/
 │   ├── demo_motor.cpp        Demo del hito H1: FCFS y SJF
 │   └── demo_turnos.cpp       Demo de Round Robin, Prioridades y SRTF
@@ -77,7 +77,7 @@ simulador-planificacion-equipo6/
 
 ## 3. Resultados verificados
 
-Las cuatro pruebas deben pasar completas: `test_core` (90), `test_utils` (110), `test_turnos` (351) y `test_metrics` (442), **993 comprobaciones** en total. Además, los 8 algoritmos (FCFS, SJF, RR con q = 1, 2 y 3, Prioridades con y sin desalojo y SRTF) se compararon contra una implementación de referencia independiente en 6000 listas de procesos aleatorias, sin ninguna diferencia. Los valores esperados de FCFS y SJF se calcularon a mano:
+Las cuatro pruebas deben pasar completas: `test_core` (90), `test_utils` (110), `test_turnos` (351) y `test_metrics` (447), **998 comprobaciones** en total. Además, los 8 algoritmos (FCFS, SJF, RR con q = 1, 2 y 3, Prioridades con y sin desalojo y SRTF) se compararon contra una implementación de referencia independiente en 6000 listas de procesos aleatorias, sin ninguna diferencia. Los valores esperados de FCFS y SJF se calcularon a mano:
 
 | Conjunto | Algoritmo | Orden de ejecución (Gantt) | Retorno prom. | Espera prom. |
 |---|---|---|---|---|
