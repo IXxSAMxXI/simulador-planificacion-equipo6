@@ -34,6 +34,7 @@ add_library(planificador_core STATIC
     Core/metrics.cpp                    # Analista de Rendimiento
     Utils/file_handler.cpp              # Guardián de Pruebas y Archivos
     Utils/process_generator.cpp         # Guardián de Pruebas y Archivos
+    Utils/result_exporter.cpp           # Guardián de Pruebas y Archivos
 )
 target_include_directories(planificador_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 

@@ -78,7 +78,7 @@ Demostración de la semana 14 ante el Prof. Gustavo Lara Jr. Participan los cinc
 3. Mostrar la **conclusión automática** y explicar el criterio: gana la **menor espera promedio**; si empatan, el menor retorno, luego la menor respuesta y luego menos cambios de contexto.
    - **No usar el Conjunto 1 para este tramo:** con los 8 algoritmos la conclusión es un empate entre SRTF y Prioridades con desalojo.
 4. Explicar en una frase cada métrica: retorno = fin − llegada; espera = retorno − ráfaga; respuesta = primera vez en la CPU − llegada; uso de CPU = ocupado ÷ total.
-5. Mencionar que los resultados se validaron contra Excel (`docs/validacion_metricas.xlsx`): **21 de 21 corridas y 105 de 105 procesos coinciden**, además de 998 comprobaciones automáticas.
+5. Mencionar que los resultados se validaron contra Excel (`docs/validacion_metricas.xlsx`): **21 de 21 corridas y 105 de 105 procesos coinciden**, además de 1047 comprobaciones automáticas.
 
 ### Tramo 6 · Franco · 11:30 – 13:00 · Robustez de la interfaz
 
@@ -113,7 +113,7 @@ Cerrar con: «colores, tildes y Gantt en consola de Windows» ⟦PENDIENTE: conf
 | ¿Por qué el uso de CPU no es 100 %? | Paola | Porque hubo tiempos sin procesos listos (IDLE), y el reloj se cuenta desde 0. |
 | ¿Cómo eligieron el quantum? | Samuel | Es configurable; probamos 2, 4 y 6 y mostramos el efecto en respuesta y cambios de contexto. |
 | ¿Qué pasa con un archivo mal escrito? | José | Se cargan las líneas válidas y cada error se informa con su número de línea; el programa no se cierra. |
-| ¿Cómo saben que los resultados están bien? | José y Paola | 998 comprobaciones automáticas, cálculos a mano, scripts independientes y la hoja de Excel (21 de 21 corridas coinciden). |
+| ¿Cómo saben que los resultados están bien? | José y Paola | 1047 comprobaciones automáticas, cálculos a mano, scripts independientes y la hoja de Excel (21 de 21 corridas coinciden). |
 | ¿Por qué consola y no interfaz gráfica? | Franco | ⟦PENDIENTE: usar el motivo del anteproyecto (2.4.3), donde se descartó Dear ImGui⟧. Se compensó con colores, Gantt y gráficos en texto. |
 | ¿Hay inanición en Prioridades? | Samuel | Sí puede haberla: un proceso de baja prioridad puede esperar mucho. Se resolvería con envejecimiento (no implementado). |
 

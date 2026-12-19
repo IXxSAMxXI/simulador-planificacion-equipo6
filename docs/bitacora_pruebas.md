@@ -16,6 +16,7 @@ Registro de cada corrida de pruebas y de cada fallo encontrado. Un fallo se anot
 | 19/12/2026 | Ídem | `demo_turnos` | Corre completa, sin errores | José |
 | 19/12/2026 | Ídem | Los 8 algoritmos del código real (FCFS, SJF, SRTF, RR q = 2/4/6, Prioridades con y sin desalojo) sobre `conjunto1-3.txt`, cotejados con `docs/round_robin_esperado.md` y `docs/prioridades_esperado.md` | Las 24 corridas coinciden en retorno, espera, respuesta, uso de CPU y cambios de contexto | José |
 | 19/12/2026 | Windows 11 x64 · MSVC 19.29 · `build.bat` desde cero | Corrección del fallo 1 y comentarios del motor: 4 pruebas | 0 advertencias; `test_core` 90 · `test_utils` 110 · `test_turnos` 351 · `test_metrics` 447 → **998 de 998** | José |
+| 19/12/2026 | Ídem | Exportación de resultados (`Utils/result_exporter`): informe .txt, .csv para Excel y errores | 0 advertencias; `test_utils` 159 → **1047 de 1047** con las otras tres pruebas. Revisado a ojo el informe y el CSV de FCFS, SJF y RR q=4 sobre el Conjunto 1 | José |
 
 Pendiente: repetir con MSVC de VS 2026 Build Tools (plataforma de entrega) y con Apple Clang en macOS.
 
