@@ -19,10 +19,21 @@
 
 namespace {
 
-// Redondea a dos decimales para COMPARAR (no para guardar). Así dos promedios
-// que se muestran iguales en pantalla también se tratan como iguales.
+// Redondea a centésimas enteras, con la mitad hacia arriba (igual que
+// REDONDEAR de Excel). Se usa para mostrar (formatDecimal) y para COMPARAR, así
+// dos promedios que se muestran iguales en pantalla también se tratan como
+// iguales.
+//
+// Corrección (José, 19/12/2026, bitácora fallo 1): un promedio como
+// 23/40 = 0,575 no se puede guardar exacto en binario; vale 0,57499999...,
+// y al multiplicarlo por 100 queda en 57,4999..., que llround() bajaba a 57
+// ("0,57" en vez de "0,58"). Se suma un margen relativo de 1e-12, mucho mayor
+// que el error del double y mucho menor que la distancia mínima entre un
+// promedio real (k/n) y la mitad (1/(2n)), así que solo corrige esos casos.
 long long toHundredths(double value) {
-    return std::llround(value * 100.0);
+    const double scaled = value * 100.0;
+    const double margin = 1e-12 * std::max(1.0, std::fabs(scaled));
+    return std::llround(scaled >= 0.0 ? scaled + margin : scaled - margin);
 }
 
 // Une nombres en español: "A", "A y B", "A, B y C".

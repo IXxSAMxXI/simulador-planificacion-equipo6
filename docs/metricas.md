@@ -52,7 +52,7 @@ Dos valores son iguales si coinciden a dos decimales (la precisión con la que s
 
 ## 4. Validación
 
-- `tests/test_metrics.cpp`: 442 comprobaciones. FCFS y SJF con el motor real; Round Robin (q = 2, 4, 6, convención A) y Prioridades (con y sin desalojo) contra **todas** las filas de `docs/round_robin_esperado.csv` y `docs/prioridades_esperado.csv`.
+- `tests/test_metrics.cpp`: 447 comprobaciones. FCFS y SJF con el motor real; Round Robin (q = 2, 4, 6, convención A) y Prioridades (con y sin desalojo) contra **todas** las filas de `docs/round_robin_esperado.csv` y `docs/prioridades_esperado.csv`.
   - Round Robin y Prioridades se prueban con versiones mínimas de referencia dentro del archivo de pruebas, porque `round_robin.cpp` y `priority.cpp` aún no están en `main`. Cuando lleguen, hay que cambiar esas clases por las reales y volver a correr la prueba.
 - `docs/validacion_metricas.xlsx`: hoja de Excel con las fórmulas y la comparación contra el simulador. Resultado: **21 de 21 algoritmos y 105 de 105 procesos coinciden**.
 
