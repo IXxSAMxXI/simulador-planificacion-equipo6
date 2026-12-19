@@ -16,19 +16,28 @@ simulador-planificacion-equipo6/
 ├── Core/                     Motor (Arquitecta de Planificación)
 │   ├── process.h / .cpp      Clase Process y modelo de estados
 │   ├── scheduler.h / .cpp    Clase base Scheduler, Gantt, traza y validación
+│   ├── metrics.h / .cpp      Métricas y conclusión del mejor algoritmo (Analista)
 │   └── algorithms/
-│       ├── fcfs.h / .cpp     First Come, First Served
-│       └── sjf.h / .cpp      Shortest Job First (no apropiativo)
+│       ├── fcfs.h / .cpp         First Come, First Served
+│       ├── sjf.h / .cpp          Shortest Job First (no apropiativo)
+│       ├── round_robin.h / .cpp  Round Robin con quantum configurable (Estratega)
+│       ├── priority.h / .cpp     Prioridades con y sin desalojo (Estratega)
+│       └── srtf.h / .cpp         SRTF, SJF apropiativo, opcional (Estratega)
 ├── Utils/                    Guardián de Pruebas y Archivos
 │   ├── file_handler.h / .cpp       Lectura y guardado de listas de procesos
 │   └── process_generator.h / .cpp  Creación manual y aleatoria de procesos
 ├── data/                     conjunto1-3.txt y ejemplo_con_errores.txt
 ├── tests/
-│   ├── test_core.cpp         Motor, FCFS y SJF: 17 pruebas (90 comprobaciones)
-│   └── test_utils.cpp        Archivos y generador: 23 pruebas (110 comprobaciones)
-├── demo/demo_motor.cpp       Demo del hito H1: Conjuntos 1 y 2 con FCFS y SJF
-├── docs/                     Formato de archivos, bitácora, manual (borrador),
-│                             guion de la demo y resultados esperados de RR y Prioridades
+│   ├── test_core.cpp         Motor, FCFS y SJF: 90 comprobaciones
+│   ├── test_utils.cpp        Archivos y generador: 110 comprobaciones
+│   ├── test_turnos.cpp       Round Robin, Prioridades y SRTF: 351 comprobaciones
+│   └── test_metrics.cpp      Métricas y mejor algoritmo: 442 comprobaciones
+├── demo/
+│   ├── demo_motor.cpp        Demo del hito H1: FCFS y SJF
+│   └── demo_turnos.cpp       Demo de Round Robin, Prioridades y SRTF
+├── docs/                     Formato de archivos, bitácora, manual, guion de la demo,
+│                             métricas (metricas.md), hoja validacion_metricas.xlsx,
+│                             borrador de la presentación y resultados esperados de RR y Prioridades
 └── tools/                    Scripts en Python que calculan esos resultados esperados
 ```
 
@@ -38,10 +47,12 @@ simulador-planificacion-equipo6/
 |---|---|---|
 | `Core/process`, `Core/scheduler`, FCFS, SJF, `CMakeLists.txt`, `build.bat` | Nadibeth (Arquitecta) | Listo y probado |
 | `Utils/file_handler`, `Utils/process_generator`, `data/`, bitácora | José (Guardián) | Listo y probado |
-| `Core/algorithms/round_robin`, `Core/algorithms/priority` (SRTF opcional) | Samuel (Estratega) | Pendiente |
-| `Core/metrics` y hoja de validación en Excel | Paola (Analista) | Pendiente |
+| `Core/algorithms/round_robin`, `Core/algorithms/priority`, `Core/algorithms/srtf` | Samuel (Estratega) | Listo y probado |
+| `Core/metrics`, `docs/metricas.md` y `docs/validacion_metricas.xlsx` | Paola (Analista) | Listo y probado |
 | `main.cpp`, `UI/interface`, `UI/results_display` | Franco (Diseñador) | Pendiente |
-| Manual de usuario y guion de la demo | José (Guardián) | Borradores en `docs/`, faltan los datos de los módulos pendientes |
+| Manual de usuario, presentación y guion de la demo | José y Samuel | Borradores en `docs/`; faltan las capturas y los datos de la interfaz |
+
+**Convenciones acordadas:** en Round Robin, si un proceso llega en el mismo instante en que otro agota su quantum, entra primero el que llega. En Prioridades, el número menor es la prioridad más alta, y hay versión con y sin desalojo. El mejor algoritmo es el de menor espera promedio; si empatan se mira el retorno, luego la respuesta y luego los cambios de contexto.
 
 ## 2. Cómo compilar
 
@@ -52,21 +63,21 @@ simulador-planificacion-equipo6/
    - **Windows:** el de *Visual Studio Build Tools 2026* para **amd64 (x64)**.
    - **macOS:** el de **Clang** de las Command Line Tools de Xcode.
 4. Compilar con **F7** (*CMake: Build*).
-5. Elegir el ejecutable con *CMake: Set Launch/Debug Target* (`test_core`, `test_utils`, `demo_motor` o, cuando exista, `simulador`) y correrlo con **Shift+F5**, o depurarlo con **Ctrl+F5**.
+5. Elegir el ejecutable con *CMake: Set Launch/Debug Target* (`test_core`, `test_utils`, `test_turnos`, `test_metrics`, `demo_motor`, `demo_turnos` o, cuando exista, `simulador`) y correrlo con **Shift+F5**, o depurarlo con **Ctrl+F5**.
 
 **Por terminal**
 - **Windows** (*x64 Native Tools Command Prompt for VS 2026*): ejecutar `build`. Los ejecutables quedan en `bin\`.
-- **macOS:** `cmake -S . -B build && cmake --build build && ./build/test_core && ./build/test_utils`
+- **macOS:** `cmake -S . -B build && cmake --build build && (cd build && ctest)` (corre las cuatro pruebas)
 
-**Verificación hecha:** el código compila sin advertencias en modo estricto (`-Wall -Wextra -Wpedantic -Wconversion -Werror`) con GCC y Clang y pasa las pruebas con AddressSanitizer. En Windows, José compiló con MSVC (`/W4 /permissive- /utf-8`): 0 advertencias y 200 de 200 comprobaciones (ver `docs/bitacora_pruebas.md`). Falta repetirlo con las Build Tools 2026 (MSVC 14.50) que declara el anteproyecto y con Apple Clang en macOS.
+**Verificación hecha:** el código compila sin advertencias en modo estricto (`-Wall -Wextra -Wpedantic -Wconversion -Werror`) con GCC y Clang y pasa las pruebas con AddressSanitizer. En Windows, José compiló el motor y `Utils` con MSVC (`/W4 /permissive- /utf-8`): 0 advertencias (ver `docs/bitacora_pruebas.md`). Falta repetirlo con las Build Tools 2026 (MSVC 14.50) que declara el anteproyecto y con Apple Clang en macOS.
 
 **Archivos nuevos:** `build.bat` compila solo todos los `.cpp` de `Core\`, `Core\algorithms\` y `Utils\`. En CMake hay que quitar el `#` de la línea del archivo en `CMakeLists.txt`. El ejecutable final `simulador` se crea solo, en CMake y en `build.bat`, en cuanto exista `main.cpp` en la raíz; toma todos los `.cpp` de `UI/`.
 
-**Repositorio (responsabilidad de la Arquitecta):** nadie trabaja directo en `main`. Cada integrante crea su rama, agrega sus `.cpp` al `CMakeLists.txt` y abre un pull request. **Otro integrante** lo revisa, lo compila en Windows, comprueba que `test_core` y `test_utils` sigan pasando y recién entonces lo une a `main`. Nadie aprueba ni une su propio pull request.
+**Repositorio (responsabilidad de la Arquitecta):** nadie trabaja directo en `main`. Cada integrante crea su rama, agrega sus `.cpp` al `CMakeLists.txt` y abre un pull request. **Otro integrante** lo revisa, lo compila en Windows, comprueba que las cuatro pruebas sigan pasando y recién entonces lo une a `main`. Nadie aprueba ni une su propio pull request.
 
 ## 3. Resultados verificados
 
-`test_core` debe terminar con **«90 de 90 comprobaciones correctas»** y `test_utils` con **«110 de 110»**. Los valores esperados se calcularon a mano:
+Las cuatro pruebas deben pasar completas: `test_core` (90), `test_utils` (110), `test_turnos` (351) y `test_metrics` (442), **993 comprobaciones** en total. Además, los 8 algoritmos (FCFS, SJF, RR con q = 1, 2 y 3, Prioridades con y sin desalojo y SRTF) se compararon contra una implementación de referencia independiente en 6000 listas de procesos aleatorias, sin ninguna diferencia. Los valores esperados de FCFS y SJF se calcularon a mano:
 
 | Conjunto | Algoritmo | Orden de ejecución (Gantt) | Retorno prom. | Espera prom. |
 |---|---|---|---|---|
@@ -77,7 +88,7 @@ simulador-planificacion-equipo6/
 | 3 | FCFS | P1 0-3 · P2 3-6 · IDLE 6-9 · P3 9-11 · P4 11-15 · P5 15-17 · P6 17-19 | 5,33 | 2,67 |
 | 3 | SJF | P1 0-3 · P2 3-6 · IDLE 6-9 · P3 9-11 · P5 11-13 · P6 13-15 · P4 15-19 | 4,67 | 2,00 |
 
-En el Conjunto 3 el uso de CPU es 84,21 % (16 de 19 unidades) por el tramo IDLE. Los resultados esperados de Round Robin y Prioridades están en `docs/round_robin_esperado.md` y `docs/prioridades_esperado.md`.
+En el Conjunto 3 el uso de CPU es 84,21 % (16 de 19 unidades) por el tramo IDLE. Los resultados esperados de Round Robin y Prioridades están en `docs/round_robin_esperado.md` y `docs/prioridades_esperado.md`; las métricas de 7 algoritmos en los 3 conjuntos (21 corridas, 105 procesos) se validan en `docs/validacion_metricas.xlsx` y coinciden todas.
 
 Casos especiales probados: CPU ociosa al inicio y entre procesos, llegadas simultáneas, empates en SJF, un solo proceso, entradas inválidas, volver a simular la misma lista, y algoritmos mal escritos que el motor detecta.
 

@@ -1,6 +1,6 @@
 @echo off
 rem ===========================================================================
-rem  build.bat - Compila el motor, las pruebas, la demo y el simulador con MSVC
+rem  build.bat - Compila el motor, las pruebas, las demos y el simulador con MSVC
 rem  (C++17, x64)
 rem
 rem  Alternativa a CMake en Windows. Uso: abrir "x64 Native Tools Command
@@ -37,8 +37,18 @@ echo Compilando pruebas de archivos y generacion de procesos...
 cl %FLAGS% %CORE% tests\test_utils.cpp /Febin\test_utils.exe
 if errorlevel 1 goto error
 
-echo Compilando demo del motor...
+echo Compilando pruebas de Round Robin, Prioridades y SRTF...
+cl %FLAGS% %CORE% tests\test_turnos.cpp /Febin\test_turnos.exe
+if errorlevel 1 goto error
+
+echo Compilando pruebas de metricas...
+cl %FLAGS% %CORE% tests\test_metrics.cpp /Febin\test_metrics.exe
+if errorlevel 1 goto error
+
+echo Compilando demos...
 cl %FLAGS% %CORE% demo\demo_motor.cpp /Febin\demo_motor.exe
+if errorlevel 1 goto error
+cl %FLAGS% %CORE% demo\demo_turnos.cpp /Febin\demo_turnos.exe
 if errorlevel 1 goto error
 
 if exist main.cpp (
@@ -54,7 +64,8 @@ if exist main.cpp (
 )
 
 echo.
-echo Listo. Ejecute bin\test_core.exe, bin\test_utils.exe y bin\demo_motor.exe
+echo Listo. Pruebas: bin\test_core.exe, bin\test_utils.exe, bin\test_turnos.exe y bin\test_metrics.exe
+echo Demos: bin\demo_motor.exe y bin\demo_turnos.exe
 if exist bin\simulador.exe echo El simulador completo es bin\simulador.exe
 exit /b 0
 
