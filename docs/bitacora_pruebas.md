@@ -11,6 +11,10 @@ Registro de cada corrida de pruebas y de cada fallo encontrado. Un fallo se anot
 | 18/12/2026 | Windows 11 x64 · MSVC 19.29 (VS 2019 Build Tools) · `build.bat` con `/W4 /permissive- /utf-8` | Compilación del motor, `Utils/` y pruebas | 0 advertencias, 0 errores | José |
 | 18/12/2026 | Ídem | `test_core` (motor, FCFS, SJF) | 90 de 90 correctas | José |
 | 18/12/2026 | Ídem | `test_utils`: lectura de `conjunto1-3.txt`, entradas inválidas, guardado, generación manual y aleatoria | 110 de 110 correctas | José |
+| 19/12/2026 | Windows 11 x64 · MSVC 19.29 · `build.bat` desde cero (revisión del PR #9) | Compilación de todo `main` (motor, 5 algoritmos, métricas, `Utils/`), 4 pruebas y 2 demos | 0 advertencias, 0 errores; aviso esperado: falta `main.cpp` | José |
+| 19/12/2026 | Ídem | `test_core` 90 · `test_utils` 110 · `test_turnos` 351 · `test_metrics` 442 | **993 de 993** correctas | José |
+| 19/12/2026 | Ídem | `demo_turnos` | Corre completa, sin errores | José |
+| 19/12/2026 | Ídem | Los 8 algoritmos del código real (FCFS, SJF, SRTF, RR q = 2/4/6, Prioridades con y sin desalojo) sobre `conjunto1-3.txt`, cotejados con `docs/round_robin_esperado.md` y `docs/prioridades_esperado.md` | Las 24 corridas coinciden en retorno, espera, respuesta, uso de CPU y cambios de contexto | José |
 
 Pendiente: repetir con MSVC de VS 2026 Build Tools (plataforma de entrega) y con Apple Clang en macOS.
 
@@ -18,9 +22,14 @@ Pendiente: repetir con MSVC de VS 2026 Build Tools (plataforma de entrega) y con
 
 | # | Fecha | Módulo | Descripción y cómo reproducirlo | Gravedad | Estado | Corrección |
 |---|---|---|---|---|---|---|
-| — | — | — | Sin fallos registrados todavía. | — | — | — |
+| — | — | — | Sin fallos del simulador registrados todavía. | — | — | — |
 
 Gravedad: **Alta** (cierra el programa o da resultados incorrectos), **Media** (mensaje confuso o dato mal validado), **Baja** (presentación).
+
+**Observaciones (no son fallos del simulador):**
+
+- 18-19/12/2026 · Desde un script, `call build.bat` respondía «"build.bat" no se reconoce como un comando…». Causa: la variable de entorno `NoDefaultCurrentDirectoryInExePath=1` de esa terminal hace que `cmd` no busque en la carpeta actual. Solución: llamar `build.bat` con su ruta completa o como `.\build.bat`. En una consola normal no ocurre.
+- 19/12/2026 · Con los 8 algoritmos y el Conjunto 1, la conclusión automática informa un **empate** entre SRTF y Prioridades con desalojo (mismas métricas en todo). Es el comportamiento esperado de `chooseBestAlgorithm()`; para la demo conviene comparar con el Conjunto 2, donde hay un ganador claro.
 
 ## 3. Plan de pruebas de la Fase 4 (por ejecutar con el simulador integrado)
 
