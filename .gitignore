@@ -14,3 +14,6 @@ Release/
 .vs/
 *.user
 CMakeSettings.json
+
+# Paquete de entrega (empaquetar.bat)
+dist/
