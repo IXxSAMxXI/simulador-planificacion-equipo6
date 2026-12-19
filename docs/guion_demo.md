@@ -1,11 +1,11 @@
 # Guion de la demostración en vivo (15 minutos)
 
-**Equipo 6 · Coordina: José Oropeza (Guardián, responsable de la Fase 5)** · Borrador 0.1 · 18/12/2026
+**Equipo 6 · Coordina: José Oropeza (Guardián, responsable de la Fase 5)** · Borrador 0.2 · 19/12/2026
 
 Demostración de la semana 14 ante el Prof. Gustavo Lara Jr. Participan los cinco integrantes. Debe mostrar el simulador funcionando, la comparación de resultados, las conclusiones y las lecciones aprendidas (enunciado 11.4).
 
 > **Notas del borrador.**
-> - ⟦PENDIENTE⟧ marca lo que depende del ejecutable integrado (menú de Franco, Round Robin y Prioridades de Samuel, métricas de Paola) o de una decisión del equipo.
+> - ⟦PENDIENTE⟧ marca lo que depende de la interfaz de Franco (`main.cpp` y `UI/`) o del ensayo. Las convenciones ya están acordadas (README) y las cifras de este guion se comprobaron el 19/12 con el código real de `main`.
 > - ⟦PENDIENTE: confirmar con el profesor⟧ si los 15 minutos incluyen las diapositivas o si la presentación va aparte. Este guion supone **15 minutos de demo en vivo**, con las diapositivas solo como apoyo al inicio y al cierre.
 
 ---
@@ -62,19 +62,23 @@ Demostración de la semana 14 ante el Prof. Gustavo Lara Jr. Participan los cinc
 
 1. Cargar `conjunto1.txt`. Ejecutar **Round Robin con quantum 2** y luego con **quantum 4**.
    - Con quantum 4: Gantt P1 0-4, P2 4-8, P3 8-12, P4 12-16, P1 16-20, P3 20-24, P4 24-25, P3 25-26; retorno **18,25**, espera **11,75**.
-   - Con quantum 2: ⟦PENDIENTE: cifras según la convención A o B elegida (19,25 / 12,75 o 18,75 / 12,25)⟧.
-   - Mensaje: «con quantum más chico la respuesta mejora (2,00 contra 4,50 con la convención A), pero hay más cambios de contexto (12 contra 7)».
-2. Cargar `conjunto2.txt` y ejecutar **Prioridades** ⟦PENDIENTE: modalidad decidida⟧.
-   - Si es con desalojo: mostrar que P2 (prioridad 1) le quita la CPU a P1 en t = 2. Retorno **9,60**, espera **4,80**.
-   - Si es sin desalojo: retorno **11,80**, espera **7,00**.
+   - Con quantum 2: retorno **19,25**, espera **12,75**, respuesta **2,00**.
+   - Mensaje: «con quantum más chico la respuesta mejora (2,00 contra 4,50), pero hay más cambios de contexto (12 contra 7)». Convención acordada: si un proceso llega justo cuando otro agota su quantum, entra primero el que llega.
+2. Cargar `conjunto2.txt` y ejecutar **Prioridades con desalojo** (el número menor es la prioridad más alta). Mostrar que P2 (prioridad 1) le quita la CPU a P1 en t = 2 y que en t = 8 P5, con la misma prioridad que P1, **no** lo desaloja. Retorno **9,60**, espera **4,80**.
+   - Para contrastar, sin desalojo: retorno **11,80**, espera **7,00**.
+3. Si sobra tiempo, mencionar **SRTF** (opcional, bonificación): en el Conjunto 2 da la menor espera de todos, **4,00**.
 
 ### Tramo 5 · Paola · 9:00 – 11:30 · Comparación y conclusión
 
-1. Con `conjunto2.txt` cargado, ejecutar la **comparación de los 4 algoritmos**.
-2. Leer la tabla comparativa y el gráfico de barras: «el mejor en espera promedio es ⟦PENDIENTE⟧».
-3. Mostrar la **conclusión automática** y explicar el criterio ⟦PENDIENTE: métrica principal y desempate que defina Paola⟧.
+1. Con `conjunto2.txt` cargado, ejecutar la **comparación de algoritmos** ⟦PENDIENTE: confirmar con Franco qué algoritmos entran en la comparación⟧.
+2. Leer la tabla comparativa y el gráfico de barras:
+   - Si entran los 8 (incluidos SRTF y los tres quantum): gana **SRTF** con espera **4,00**, frente a 4,80 de Prioridades con desalojo.
+   - Si entran solo los 4 obligatorios (FCFS, SJF, Round Robin q = 4 y Prioridades con desalojo): gana **Prioridades con desalojo** con espera **4,80**, frente a 6,60 de SJF.
+   - En ambos casos la mayor espera es la de Round Robin q = 4 (**9,00**).
+3. Mostrar la **conclusión automática** y explicar el criterio: gana la **menor espera promedio**; si empatan, el menor retorno, luego la menor respuesta y luego menos cambios de contexto.
+   - **No usar el Conjunto 1 para este tramo:** con los 8 algoritmos la conclusión es un empate entre SRTF y Prioridades con desalojo.
 4. Explicar en una frase cada métrica: retorno = fin − llegada; espera = retorno − ráfaga; respuesta = primera vez en la CPU − llegada; uso de CPU = ocupado ÷ total.
-5. Mencionar que los resultados se validaron contra Excel ⟦PENDIENTE: confirmar 100 % de coincidencia⟧.
+5. Mencionar que los resultados se validaron contra Excel (`docs/validacion_metricas.xlsx`): **21 de 21 corridas y 105 de 105 procesos coinciden**, además de 993 comprobaciones automáticas.
 
 ### Tramo 6 · Franco · 11:30 – 13:00 · Robustez de la interfaz
 
@@ -109,7 +113,7 @@ Cerrar con: «colores, tildes y Gantt en consola de Windows» ⟦PENDIENTE: conf
 | ¿Por qué el uso de CPU no es 100 %? | Paola | Porque hubo tiempos sin procesos listos (IDLE), y el reloj se cuenta desde 0. |
 | ¿Cómo eligieron el quantum? | Samuel | Es configurable; probamos 2, 4 y 6 y mostramos el efecto en respuesta y cambios de contexto. |
 | ¿Qué pasa con un archivo mal escrito? | José | Se cargan las líneas válidas y cada error se informa con su número de línea; el programa no se cierra. |
-| ¿Cómo saben que los resultados están bien? | José y Paola | 200 comprobaciones automáticas, cálculos a mano y la hoja de Excel. |
+| ¿Cómo saben que los resultados están bien? | José y Paola | 993 comprobaciones automáticas, cálculos a mano, scripts independientes y la hoja de Excel (21 de 21 corridas coinciden). |
 | ¿Por qué consola y no interfaz gráfica? | Franco | ⟦PENDIENTE: usar el motivo del anteproyecto (2.4.3), donde se descartó Dear ImGui⟧. Se compensó con colores, Gantt y gráficos en texto. |
 | ¿Hay inanición en Prioridades? | Samuel | Sí puede haberla: un proceso de baja prioridad puede esperar mucho. Se resolvería con envejecimiento (no implementado). |
 
@@ -133,7 +137,7 @@ Cerrar con: «colores, tildes y Gantt en consola de Windows» ⟦PENDIENTE: conf
 
 ### Una semana antes
 - [ ] Ejecutable integrado en `main` y compilado en Windows (punto 22 del plan).
-- [ ] Decididas las convenciones de Round Robin y Prioridades, y el criterio del mejor algoritmo; reemplazar las ⟦PENDIENTE⟧ de este guion.
+- [x] Decididas las convenciones de Round Robin y Prioridades, y el criterio del mejor algoritmo (README, 19/12).
 - [ ] Paquete armado y probado en **el equipo donde será la demo** o en uno igual (FAQ 9).
 - [ ] Grabar el video de respaldo.
 
@@ -153,18 +157,21 @@ Cerrar con: «colores, tildes y Gantt en consola de Windows» ⟦PENDIENTE: conf
 
 ## 6. Cifras de referencia
 
-Para decir en voz alta sin buscarlas. Fuentes: README, `docs/formato_archivos.md`, `docs/round_robin_esperado.md` y `docs/prioridades_esperado.md`.
+Para decir en voz alta sin buscarlas. Fuentes: código de `main`, README, `docs/formato_archivos.md`, `docs/round_robin_esperado.md` y `docs/prioridades_esperado.md`.
 
 | Conjunto | Algoritmo | Retorno prom. | Espera prom. | Respuesta prom. | Uso CPU |
 |---|---|---|---|---|---|
 | 1 | FCFS | 15,25 | 8,75 | 8,75 | 100,00 % |
 | 1 | SJF | 14,25 | 7,75 | 7,75 | 100,00 % |
+| 1 | Round Robin q = 2 | 19,25 | 12,75 | 2,00 | 100,00 % |
 | 1 | Round Robin q = 4 | 18,25 | 11,75 | 4,50 | 100,00 % |
 | 1 | Prioridades con desalojo | 13,00 | 6,50 | 4,25 | 100,00 % |
 | 2 | FCFS | 13,20 | 8,40 | 8,40 | 100,00 % |
 | 2 | SJF | 11,40 | 6,60 | 6,60 | 100,00 % |
 | 2 | Prioridades con desalojo | 9,60 | 4,80 | 4,00 | 100,00 % |
 | 2 | Prioridades sin desalojo | 11,80 | 7,00 | 7,00 | 100,00 % |
+| 2 | Round Robin q = 4 | 13,80 | 9,00 | 4,40 | 100,00 % |
+| 2 | SRTF | 8,80 | 4,00 | 1,00 | 100,00 % |
 | 3 | SJF | 4,67 | 2,00 | 2,00 | 84,21 % |
 
-Prioridades: número menor = prioridad más alta. Las cifras de Round Robin con quantum 2 y de Prioridades dependen de las decisiones pendientes.
+Prioridades: número menor = prioridad más alta. Round Robin: entra primero el que llega. Todas las cifras se comprobaron el 19/12 corriendo el código real de `main` (ver `docs/bitacora_pruebas.md`).

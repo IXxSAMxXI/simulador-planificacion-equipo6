@@ -5,7 +5,7 @@
 **Versión:** borrador 0.2 (18/12/2026) · **Redacción:** José Oropeza (Guardián de Pruebas y Archivos) y Samuel Parra (Estratega de Turnos)
 
 > **Notas del borrador (se eliminan en la versión final).**
-> - Las partes marcadas con ⟦PENDIENTE⟧ dependen de módulos que aún no están en el repositorio: el menú (`UI/interface.cpp`, Franco), las tablas y el Gantt (`UI/results_display.cpp`, Franco) y las métricas (`Core/metrics.cpp`, Paola).
+> - Las partes marcadas con ⟦PENDIENTE⟧ dependen de la interfaz, que aún no está en el repositorio: el menú (`UI/interface.cpp`) y las tablas y el Gantt (`UI/results_display.cpp`), ambos de Franco. Los algoritmos, las métricas y la conclusión automática ya están en `main` (19/12/2026).
 > - Las capturas las toma Franco (punto 25 del plan); cada lugar está marcado con ⟦CAPTURA⟧.
 > - Extensión objetivo: 6 a 8 páginas en PDF (rango «Excelente» de la rúbrica).
 
@@ -70,8 +70,8 @@ Si solo se va a **usar** el ejecutable del paquete de entrega, no hace falta ins
 ### 3.1 Opción A: usar el paquete ya compilado (Windows)
 
 1. Descomprimir `⟦PENDIENTE: nombre del .zip de entrega⟧` en una carpeta, por ejemplo `C:\Simulador`.
-2. Abrir la carpeta. Debe contener `⟦PENDIENTE: simulador.exe⟧`, la carpeta `data\` con los archivos de ejemplo y este manual.
-3. Hacer doble clic en el ejecutable, o abrir una terminal en esa carpeta y escribir `⟦PENDIENTE: simulador.exe⟧`.
+2. Abrir la carpeta. Debe contener `simulador.exe`, la carpeta `data\` con los archivos de ejemplo y este manual.
+3. Hacer doble clic en el ejecutable, o abrir una terminal en esa carpeta y escribir `simulador.exe`.
 4. Si Windows muestra «Windows protegió su PC», pulsar **Más información** y luego **Ejecutar de todas formas** (el programa no está firmado digitalmente).
 
 ⟦CAPTURA: carpeta del paquete descomprimida⟧
@@ -100,7 +100,7 @@ En macOS también se puede compilar desde la Terminal:
 ```
 cmake -S . -B build
 cmake --build build
-./build/⟦PENDIENTE: nombre del ejecutable⟧
+./build/simulador
 ```
 
 ⟦CAPTURA: VS Code con el kit elegido⟧
@@ -132,7 +132,7 @@ Hay tres formas de crear la lista de procesos:
 
 - Elegir FCFS, SJF, Round Robin, Prioridades (no apropiativo o apropiativo) o SRTF (opcional).
 - En **Round Robin** se pide el *quantum*: un número entero mayor que `0` (por defecto `2`; valores típicos `2`, `4` y `6`). El parámetro se valida antes de ejecutar mediante `RoundRobinScheduler::validateQuantum()` y se puede cambiar dinámicamente con `setQuantum()`.
-- En **Prioridades** se usan las prioridades de cada proceso (**número menor = prioridad más alta**, `0` es la máxima) y se puede elegir entre modalidad **no apropiativa** o **apropiativa** (`setPreemptive()`).
+- En **Prioridades** se usan las prioridades de cada proceso (**número menor = prioridad más alta**, `0` es la máxima) y se puede elegir entre modalidad **no apropiativa** o **apropiativa**.
 
 ### 4.4 Ejecutar y leer los resultados
 
@@ -146,7 +146,11 @@ Al ejecutar, el programa muestra:
 
 ### 4.5 Comparar algoritmos
 
-La opción de comparación ejecuta todos los algoritmos con la misma lista y muestra una **tabla comparativa**, **gráficos de barras** de las métricas y la **conclusión automática** con el mejor algoritmo. ⟦PENDIENTE: criterio de «mejor algoritmo» que defina Paola (métrica principal y desempate)⟧
+La opción de comparación ejecuta todos los algoritmos con la misma lista y muestra una **tabla comparativa**, **gráficos de barras** de las métricas y la **conclusión automática** con el mejor algoritmo.
+
+**Cómo se elige el mejor algoritmo:** gana el de **menor espera promedio**. Si dos empatan, gana el de menor retorno promedio; si siguen empatados, el de menor respuesta promedio y, por último, el de menos cambios de contexto. Si empatan en todo, la conclusión informa el empate (por ejemplo, en el Conjunto 1 SRTF y Prioridades apropiativo dan exactamente los mismos valores).
+
+Ejemplo con el Conjunto 2: entre FCFS, SJF, Round Robin (q = 4) y Prioridades apropiativo, gana **Prioridades apropiativo** con espera promedio **4,80** (SJF queda segundo con 6,60). Si también se incluye SRTF, gana **SRTF** con **4,00**.
 
 ⟦CAPTURA: tabla comparativa y gráfico de barras⟧
 
