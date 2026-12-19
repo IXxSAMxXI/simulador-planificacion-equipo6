@@ -1,0 +1,3 @@
+# Los scripts de Windows necesitan fin de línea CRLF para que cmd.exe
+# encuentre bien las etiquetas (goto). Git los convierte al hacer checkout.
+*.bat text eol=crlf
