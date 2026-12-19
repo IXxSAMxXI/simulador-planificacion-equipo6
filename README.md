@@ -71,6 +71,8 @@ simulador-planificacion-equipo6/
 
 **Verificación hecha:** el código compila sin advertencias en modo estricto (`-Wall -Wextra -Wpedantic -Wconversion -Werror`) con GCC y Clang y pasa las pruebas con AddressSanitizer. En Windows, José compiló el motor y `Utils` con MSVC (`/W4 /permissive- /utf-8`): 0 advertencias (ver `docs/bitacora_pruebas.md`). Falta repetirlo con las Build Tools 2026 (MSVC 14.50) que declara el anteproyecto y con Apple Clang en macOS.
 
+**Paquete de entrega:** en la misma consola, `empaquetar` compila todo, corre las cuatro pruebas (si alguna falla, no empaqueta) y arma `dist\SimuladorPlanificacion_Equipo6.zip` con `simulador.exe`, `data\`, el manual y las diapositivas en PDF y un `LEEME.txt`. Necesita `main.cpp`.
+
 **Archivos nuevos:** `build.bat` compila solo todos los `.cpp` de `Core\`, `Core\algorithms\` y `Utils\`. En CMake hay que quitar el `#` de la línea del archivo en `CMakeLists.txt`. El ejecutable final `simulador` se crea solo, en CMake y en `build.bat`, en cuanto exista `main.cpp` en la raíz; toma todos los `.cpp` de `UI/`.
 
 **Repositorio (responsabilidad de la Arquitecta):** nadie trabaja directo en `main`. Cada integrante crea su rama, agrega sus `.cpp` al `CMakeLists.txt` y abre un pull request. **Otro integrante** lo revisa, lo compila en Windows, comprueba que las cuatro pruebas sigan pasando y recién entonces lo une a `main`. Nadie aprueba ni une su propio pull request.

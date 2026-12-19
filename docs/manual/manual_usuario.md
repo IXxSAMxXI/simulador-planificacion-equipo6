@@ -69,8 +69,8 @@ Si solo se va a **usar** el ejecutable del paquete de entrega, no hace falta ins
 
 ### 3.1 Opción A: usar el paquete ya compilado (Windows)
 
-1. Descomprimir `⟦PENDIENTE: nombre del .zip de entrega⟧` en una carpeta, por ejemplo `C:\Simulador`.
-2. Abrir la carpeta. Debe contener `simulador.exe`, la carpeta `data\` con los archivos de ejemplo y este manual.
+1. Descomprimir `SimuladorPlanificacion_Equipo6.zip` en una carpeta, por ejemplo `C:\Simulador`.
+2. Abrir la carpeta. Debe contener `simulador.exe`, la carpeta `data\` con los archivos de ejemplo, este manual, las diapositivas y un `LEEME.txt` con instrucciones cortas.
 3. Hacer doble clic en el ejecutable, o abrir una terminal en esa carpeta y escribir `simulador.exe`.
 4. Si Windows muestra «Windows protegió su PC», pulsar **Más información** y luego **Ejecutar de todas formas** (el programa no está firmado digitalmente).
 
