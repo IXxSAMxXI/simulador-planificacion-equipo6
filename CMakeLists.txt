@@ -31,7 +31,7 @@ add_library(planificador_core STATIC
     Core/algorithms/round_robin.cpp     # Estratega de Turnos
     Core/algorithms/priority.cpp        # Estratega de Turnos
     Core/algorithms/srtf.cpp            # Estratega de Turnos (opcional)
-    # Core/metrics.cpp                  (Analista de Rendimiento)
+    Core/metrics.cpp                    # Analista de Rendimiento
     Utils/file_handler.cpp              # Guardián de Pruebas y Archivos
     Utils/process_generator.cpp         # Guardián de Pruebas y Archivos
 )
@@ -57,6 +57,12 @@ add_executable(test_utils tests/test_utils.cpp)
 target_link_libraries(test_utils PRIVATE planificador_core)
 target_compile_definitions(test_utils PRIVATE DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data")
 add_test(NAME pruebas_utils COMMAND test_utils)
+
+# --- Pruebas de métricas (Analista) ---------------------------------------
+add_executable(test_metrics tests/test_metrics.cpp)
+target_link_libraries(test_metrics PRIVATE planificador_core)
+target_compile_definitions(test_metrics PRIVATE PROJECT_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME pruebas_metricas COMMAND test_metrics)
 
 # --- Demostración del hito H1 --------------------------------------------
 add_executable(demo_motor demo/demo_motor.cpp)
