@@ -114,7 +114,7 @@ Cerrar con: «colores, tildes y Gantt en consola de Windows» ⟦PENDIENTE: conf
 | ¿Cómo eligieron el quantum? | Samuel | Es configurable; probamos 2, 4 y 6 y mostramos el efecto en respuesta y cambios de contexto. |
 | ¿Qué pasa con un archivo mal escrito? | José | Se cargan las líneas válidas y cada error se informa con su número de línea; el programa no se cierra. |
 | ¿Cómo saben que los resultados están bien? | José y Paola | 1047 comprobaciones automáticas, cálculos a mano, scripts independientes y la hoja de Excel (21 de 21 corridas coinciden). |
-| ¿Por qué consola y no interfaz gráfica? | Franco | ⟦PENDIENTE: usar el motivo del anteproyecto (2.4.3), donde se descartó Dear ImGui⟧. Se compensó con colores, Gantt y gráficos en texto. |
+| ¿Por qué consola y no interfaz gráfica? | Franco | se descartó Dear ImGui para no añadir dependencias gráficas ni configuración extra, mantener todo en C++17 puro compilando igual en Windows y macOS con CMake, y se compensó con consola avanzada (colores ANSI, tablas alineadas, Gantt por bloques y gráficos de barras). |
 | ¿Hay inanición en Prioridades? | Samuel | Sí puede haberla: un proceso de baja prioridad puede esperar mucho. Se resolvería con envejecimiento (no implementado). |
 
 ---
