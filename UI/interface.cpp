@@ -2,6 +2,13 @@
 // Proyecto: Simulador de Planificación de CPU (Equipo 6 - SO UCAB)
 // Autor: Franco Luca Medina
 // Lógica del menú interactivo y conexión con Core, Utils y ResultsDisplay.
+//
+// Estructura: run() es el menú principal y cada opción tiene su función
+// (menuProcesses, menuRunSingleAlgorithm, menuCompareAlgorithms, menuSettings,
+// menuExportLastResults, showHelp). Toda entrada se lee por línea con
+// readLine/readIntInRange/readYesNo, así un dato mal escrito nunca deja a
+// std::cin en estado de error. La simulación la hace Core y la salida en
+// pantalla ResultsDisplay; esta clase solo coordina.
 
 #include "UI/interface.h"
 
@@ -26,6 +33,7 @@
 
 namespace {
 
+// Quita los espacios del principio y del final.
 std::string trim(const std::string& text) {
     std::size_t first = 0;
     while (first < text.size() &&
@@ -63,6 +71,7 @@ bool parseStrictInt(const std::string& raw, int& out) {
     }
 }
 
+// Semilla del generador: entero sin signo de 32 bits, sin signo '-' ni sufijos.
 bool parseStrictUint32(const std::string& raw, std::uint32_t& out) {
     const std::string s = trim(raw);
     if (s.empty() || s.front() == '-') {
@@ -94,6 +103,8 @@ std::unique_ptr<Scheduler> makeScheduler(const std::string& code, int param) {
 
 }  // namespace
 
+// Bucle del menú principal: muestra el estado y las 7 opciones hasta que el
+// usuario elige 0 o se acaba la entrada (inputClosed_).
 void ConsoleInterface::run() {
     ResultsDisplay::initConsole();
 
@@ -137,6 +148,8 @@ void ConsoleInterface::run() {
     }
 }
 
+// Barra de estado del menú principal: procesos cargados y su origen, quantum,
+// modo de Prioridades y colores.
 void ConsoleInterface::showStatusBar() const {
     const std::string prioMode = priorityPreemptive_ ? "Con desalojo" : "Sin desalojo";
     const std::string colorState = ResultsDisplay::colorsEnabled() ? "Activos" : "Desactivados";
@@ -149,6 +162,8 @@ void ConsoleInterface::showStatusBar() const {
               << "   |   Colores: " << colorState << "\n";
 }
 
+// Submenú 1 (Gestionar procesos): muestra la lista actual y despacha cada una
+// de las 11 opciones a su función.
 void ConsoleInterface::menuProcesses() {
     while (!inputClosed_) {
         ResultsDisplay::clearScreen();
@@ -204,6 +219,9 @@ void ConsoleInterface::menuProcesses() {
     }
 }
 
+// Devuelve la primera ruta donde exista el archivo de ejemplo (data/, ../data/,
+// ../../data/ o la carpeta actual), para que los conjuntos carguen aunque el
+// programa se abra desde bin/ o desde build/. Si no aparece, devuelve data/...
 std::string ConsoleInterface::resolvePresetPath(const std::string& filename) {
     const std::vector<std::string> candidates = {
         "data/" + filename,
@@ -220,12 +238,15 @@ std::string ConsoleInterface::resolvePresetPath(const std::string& filename) {
     return "data/" + filename;
 }
 
+// Opciones 1-4 del submenú de procesos: carga uno de los archivos de data/.
 void ConsoleInterface::loadPresetFile(const std::string& filename,
                                       const std::string& label) {
     applyLoadResult(resolvePresetPath(filename), label);
     waitForEnter();
 }
 
+// Opción 5: carga un archivo cuya ruta escribe el usuario. Si no existe tal
+// cual, prueba una carpeta arriba (útil al ejecutar desde bin/).
 void ConsoleInterface::loadCustomFile() {
     std::string rawPath;
     if (!readLine("  Ruta del archivo de procesos (ej. data/conjunto1.txt): ", rawPath)) {
@@ -253,6 +274,10 @@ void ConsoleInterface::loadCustomFile() {
     waitForEnter();
 }
 
+// Lee el archivo con FileHandler y decide qué hacer con el resultado:
+//   - archivo que no abre o sin procesos válidos: avisa y deja la lista anterior;
+//   - con líneas erróneas: las informa y pregunta si se cargan las válidas;
+//   - sin errores: reemplaza la lista y la etiqueta de origen.
 void ConsoleInterface::applyLoadResult(const std::string& path,
                                        const std::string& label) {
     const LoadResult res = FileHandler::loadProcesses(path);
@@ -295,6 +320,8 @@ void ConsoleInterface::applyLoadResult(const std::string& path,
         " proceso(s) desde \"" + path + "\".");
 }
 
+// Opción 6: pide ID (sugerido con suggestId), llegada, ráfaga y prioridad.
+// ProcessGenerator::addProcess valida todo, incluido el ID repetido.
 void ConsoleInterface::addProcessManually() {
     ResultsDisplay::printSectionTitle("Agregar proceso manualmente");
     const std::string suggested = ProcessGenerator::suggestId(processes_, "P");
@@ -333,6 +360,8 @@ void ConsoleInterface::addProcessManually() {
     waitForEnter();
 }
 
+// Opción 7: busca el proceso por ID y pide los datos nuevos; Enter conserva
+// cada valor actual. La validación la hace ProcessGenerator::editProcess.
 void ConsoleInterface::editProcessManually() {
     if (processes_.empty()) {
         ResultsDisplay::printWarning("No hay procesos para editar.");
@@ -389,6 +418,7 @@ void ConsoleInterface::editProcessManually() {
     waitForEnter();
 }
 
+// Opción 8: quita un proceso por su ID.
 void ConsoleInterface::removeProcessManually() {
     if (processes_.empty()) {
         ResultsDisplay::printWarning("No hay procesos para eliminar.");
@@ -415,6 +445,9 @@ void ConsoleInterface::removeProcessManually() {
     waitForEnter();
 }
 
+// Opción 9: pide cantidad, rangos, si el primero llega en t = 0 y una semilla
+// opcional, y reemplaza la lista con la generada. La semilla queda en la
+// etiqueta de origen para poder repetir la misma lista.
 void ConsoleInterface::generateRandomProcesses() {
     ResultsDisplay::printSectionTitle("Generación aleatoria de procesos");
 
@@ -495,6 +528,8 @@ void ConsoleInterface::generateRandomProcesses() {
     waitForEnter();
 }
 
+// Opción 10: guarda la lista con FileHandler::saveProcesses (mismo formato
+// que se lee).
 void ConsoleInterface::saveProcessesToFile() {
     if (processes_.empty()) {
         ResultsDisplay::printWarning("No hay procesos para guardar.");
@@ -523,6 +558,9 @@ void ConsoleInterface::saveProcessesToFile() {
     waitForEnter();
 }
 
+// Submenú 2 (Ejecutar un algoritmo): crea el planificador elegido y lo pasa a
+// executeAndShow. En Round Robin pide el quantum; el elegido queda como valor
+// por defecto.
 void ConsoleInterface::menuRunSingleAlgorithm() {
     if (processes_.empty()) {
         std::cout << "\n";
@@ -601,6 +639,9 @@ void ConsoleInterface::menuRunSingleAlgorithm() {
     }
 }
 
+// Simula 'scheduler' sobre la lista, calcula las métricas, las guarda como
+// últimos resultados (para exportar) y muestra Gantt, tabla y métricas.
+// Después atiende las teclas T (traza), E (exportar) y Enter (volver).
 void ConsoleInterface::executeAndShow(Scheduler& scheduler, const std::string& label) {
     try {
         const ScheduleResult result = scheduler.run(processes_);
@@ -646,6 +687,8 @@ void ConsoleInterface::executeAndShow(Scheduler& scheduler, const std::string& l
     }
 }
 
+// Submenú 3 (Comparar): arma la lista de algoritmos según el modo (4
+// obligatorios, 8 variantes o personalizada) y llama a runComparisonSet.
 void ConsoleInterface::menuCompareAlgorithms() {
     if (processes_.empty()) {
         std::cout << "\n";
@@ -747,6 +790,9 @@ void ConsoleInterface::menuCompareAlgorithms() {
     }
 }
 
+// Ejecuta cada algoritmo de 'specs' sobre la MISMA lista (el motor trabaja con
+// una copia), los ordena con chooseBestAlgorithm y muestra la tabla, los
+// gráficos y la conclusión. Después atiende G (Gantt), E (exportar) y Enter.
 void ConsoleInterface::runComparisonSet(
     const std::vector<std::pair<std::string, int>>& specs,
     const std::string& comparisonTitle) {
@@ -806,6 +852,8 @@ void ConsoleInterface::runComparisonSet(
     }
 }
 
+// Submenú 4 (Configurar): quantum por defecto, modo de Prioridades por defecto
+// y colores ANSI.
 void ConsoleInterface::menuSettings() {
     while (!inputClosed_) {
         ResultsDisplay::clearScreen();
@@ -862,6 +910,7 @@ void ConsoleInterface::menuSettings() {
     }
 }
 
+// Opción 5 del menú principal: exporta la última simulación o comparación.
 void ConsoleInterface::menuExportLastResults() {
     ResultsDisplay::clearScreen();
     ResultsDisplay::printBanner("EXPORTAR RESULTADOS");
@@ -879,6 +928,8 @@ void ConsoleInterface::menuExportLastResults() {
     waitForEnter();
 }
 
+// Pide la ruta y guarda con ResultExporter::save; la extensión (.txt o .csv)
+// decide el formato.
 void ConsoleInterface::exportResultsPrompt(const std::vector<SystemMetrics>& results,
                                            const std::string& title) {
     std::string rawPath;
@@ -899,6 +950,8 @@ void ConsoleInterface::exportResultsPrompt(const std::vector<SystemMetrics>& res
     }
 }
 
+// Opción 6: fórmulas de las métricas, criterio del mejor algoritmo,
+// convenciones del equipo y formato de los archivos.
 void ConsoleInterface::showHelp() {
     ResultsDisplay::clearScreen();
     ResultsDisplay::printBanner("AYUDA Y CONVENCIONES");
@@ -921,6 +974,8 @@ void ConsoleInterface::showHelp() {
     waitForEnter();
 }
 
+// Lee una línea completa. Si se acaba la entrada (Ctrl+Z, o el fin de un
+// archivo redirigido) marca inputClosed_ y todos los menús salen sin colgarse.
 bool ConsoleInterface::readLine(const std::string& prompt, std::string& out) {
     std::cout << prompt << std::flush;
     if (!std::getline(std::cin, out)) {
@@ -930,6 +985,7 @@ bool ConsoleInterface::readLine(const std::string& prompt, std::string& out) {
     return true;
 }
 
+// Pide un entero entre minVal y maxVal; repite la pregunta hasta que sea válido.
 bool ConsoleInterface::readIntInRange(const std::string& prompt,
                                       int minVal,
                                       int maxVal,
@@ -958,6 +1014,7 @@ bool ConsoleInterface::readIntInRange(const std::string& prompt,
     return false;
 }
 
+// Igual que readIntInRange, pero Enter devuelve defaultVal.
 bool ConsoleInterface::readIntWithDefault(const std::string& prompt,
                                           int defaultVal,
                                           int minVal,
@@ -991,6 +1048,7 @@ bool ConsoleInterface::readIntWithDefault(const std::string& prompt,
     return false;
 }
 
+// Pregunta S/N (también acepta Y); Enter devuelve defaultYes.
 bool ConsoleInterface::readYesNo(const std::string& prompt, bool defaultYes) {
     while (!inputClosed_) {
         std::string raw;
@@ -1010,6 +1068,7 @@ bool ConsoleInterface::readYesNo(const std::string& prompt, bool defaultYes) {
     return false;
 }
 
+// Pausa hasta que el usuario pulse Enter (no hace nada si ya no hay entrada).
 void ConsoleInterface::waitForEnter() {
     if (inputClosed_) {
         return;

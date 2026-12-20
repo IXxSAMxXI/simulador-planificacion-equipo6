@@ -2,10 +2,10 @@
 
 **Universidad Católica Andrés Bello · Facultad de Ingeniería · Sistemas Operativos**
 **Profesor:** Gustavo Lara Jr. · **Equipo 6:** Franco Luca Medina, José Oropeza, Nadibeth Buiz, Paola Zambrano y Samuel Parra
-**Versión:** borrador 0.2 (18/12/2026) · **Redacción:** José Oropeza (Guardián de Pruebas y Archivos) y Samuel Parra (Estratega de Turnos)
+**Versión:** borrador 0.3 (19/12/2026) · **Redacción:** José Oropeza (Guardián de Pruebas y Archivos) y Samuel Parra (Estratega de Turnos)
 
 > **Notas del borrador (se eliminan en la versión final).**
-> - Las partes marcadas con ⟦PENDIENTE⟧ dependen de la interfaz, que aún no está en el repositorio: el menú (`UI/interface.cpp`) y las tablas y el Gantt (`UI/results_display.cpp`), ambos de Franco. Los algoritmos, las métricas y la conclusión automática ya están en `main` (19/12/2026).
+> - La sección 4 ya describe la interfaz real de Franco (`UI/`, en `main` desde el 19/12/2026) y se comprobó con el ejecutable.
 > - Las capturas las toma Franco (punto 25 del plan); cada lugar está marcado con ⟦CAPTURA⟧.
 > - Extensión objetivo: 6 a 8 páginas en PDF (rango «Excelente» de la rúbrica).
 
@@ -109,54 +109,99 @@ cmake --build build
 
 ## 4. Guía de uso
 
-⟦PENDIENTE: esta sección se completa cuando exista `UI/interface.cpp`. Las opciones siguientes son las que exige el enunciado (sección 3.4) y deben ajustarse a los nombres y números reales del menú.⟧
+### 4.1 Menú principal
 
-### 4.1 Pantalla principal
+Al iniciar, el programa muestra el **Panel de Control**. Arriba aparece el **estado actual**: cuántos procesos hay cargados y de dónde vienen, el quantum de Round Robin, el modo de Prioridades y si los colores están activos. Debajo está el menú:
 
-Al iniciar, el programa muestra el **Panel de Control** con la lista de procesos cargada (vacía al principio) y las opciones del menú. Se elige una opción escribiendo su número y pulsando Enter. Si se escribe algo que no es una opción válida, el programa avisa y vuelve a preguntar; nunca se cierra por un dato mal escrito.
+| Opción | Para qué sirve |
+|---|---|
+| `1` Gestionar procesos | Cargar un conjunto o un archivo, crear, editar, eliminar, generar al azar, guardar o vaciar la lista (4.2). |
+| `2` Ejecutar un algoritmo | Simular un algoritmo y ver su Gantt, su tabla y sus métricas (4.3 y 4.4). |
+| `3` Comparar algoritmos | Correr varios algoritmos con la misma lista y ver la tabla, los gráficos y la conclusión (4.5). |
+| `4` Configurar parámetros | Quantum por defecto, modo de Prioridades y colores (4.6). |
+| `5` Exportar últimos resultados | Guardar la última simulación o comparación en `.txt` o `.csv` (4.7). |
+| `6` Ayuda | Fórmulas de las métricas, criterio del mejor algoritmo, convenciones y formato de archivos. |
+| `0` Salir | Cierra el programa. |
+
+Se elige una opción escribiendo su número y pulsando Enter. Si se escribe algo que no es una opción válida (letras, decimales, un número fuera de rango o nada), el programa avisa y vuelve a preguntar: **nunca se cierra por un dato mal escrito**. Después de cada acción pide *«Pulse Enter para continuar…»*.
 
 ⟦CAPTURA: menú principal⟧
 
-### 4.2 Cargar procesos
+### 4.2 Gestionar procesos (opción 1)
 
-Hay tres formas de crear la lista de procesos:
+La pantalla muestra la lista actual en una tabla (ID, llegada, ráfaga, prioridad y la suma de ráfagas) y estas opciones:
 
-- **Desde un archivo.** Escribir la ruta del archivo, por ejemplo `data\conjunto1.txt`. Si alguna línea tiene un error, el programa muestra el número de línea y el motivo, y ⟦PENDIENTE: confirmar con Franco⟧ pregunta si se desea simular con las líneas válidas. El formato se explica en la sección 5.
-- **A mano.** Escribir el ID, la llegada, la ráfaga y la prioridad de cada proceso. El programa propone el siguiente ID libre (P1, P2…) y rechaza un ID repetido, una ráfaga de 0 o un tiempo negativo, sin borrar lo que ya se cargó. También se pueden **editar** y **eliminar** procesos.
-- **Al azar.** Indicar cuántos procesos (de 1 a 100) y los rangos de llegada, ráfaga y prioridad. El programa muestra la **semilla** usada: con la misma semilla se obtiene otra vez la misma lista, útil para repetir un ejemplo.
+- **`1` a `3`: Cargar Conjunto 1, 2 o 3.** Son los archivos de la carpeta `data`. El programa los busca solo, aunque se ejecute desde `bin\`.
+- **`4`: Cargar el ejemplo con errores.** Muestra cómo avisa el programa: indica cada línea con error y su motivo, dice cuántos procesos válidos leyó y pregunta *«¿Desea cargarlos de todos modos? [S/n]»*. Si se responde `N`, se mantiene la lista anterior.
+- **`5`: Cargar un archivo propio.** Se escribe la ruta, por ejemplo `data\mi_lista.txt` o `C:\Simulador\data\conjunto1.txt`. El formato se explica en la sección 5.
+- **`6`: Agregar un proceso a mano.** Pide el ID (si se pulsa Enter, usa el siguiente libre: P1, P2…), la llegada, la ráfaga y la prioridad (Enter = 0). Rechaza un ID repetido, una ráfaga de 0 o un tiempo negativo sin borrar lo que ya se cargó.
+- **`7`: Editar un proceso.** Se escribe su ID y luego los datos nuevos; Enter deja el valor que tenía.
+- **`8`: Eliminar un proceso** por su ID.
+- **`9`: Generar procesos al azar.** Pide la cantidad (1 a 100), los rangos de llegada, ráfaga y prioridad, si el primero debe llegar en t = 0 y una **semilla** opcional. Con la misma semilla y los mismos rangos sale otra vez la misma lista, lo que sirve para repetir un ejemplo. La semilla usada queda a la vista en el estado actual, por ejemplo «Aleatorio (semilla 123)».
+- **`10`: Guardar la lista** en un archivo de texto con el mismo formato que se lee, por ejemplo para conservar una lista generada al azar.
+- **`11`: Vaciar la lista** (pide confirmación).
 
-⟦CAPTURA: carga del Conjunto 1 desde archivo⟧
-⟦CAPTURA: archivo con errores y mensajes por línea⟧
+⟦CAPTURA: carga del Conjunto 1⟧
+⟦CAPTURA: ejemplo con errores y mensajes por línea⟧
 
-### 4.3 Elegir el algoritmo y configurarlo
+### 4.3 Ejecutar un algoritmo (opción 2)
 
-- Elegir FCFS, SJF, Round Robin, Prioridades (no apropiativo o apropiativo) o SRTF (opcional).
-- En **Round Robin** se pide el *quantum*: un número entero mayor que `0` (por defecto `2`; valores típicos `2`, `4` y `6`). El parámetro se valida antes de ejecutar mediante `RoundRobinScheduler::validateQuantum()` y se puede cambiar dinámicamente con `setQuantum()`.
-- En **Prioridades** se usan las prioridades de cada proceso (**número menor = prioridad más alta**, `0` es la máxima) y se puede elegir entre modalidad **no apropiativa** o **apropiativa**.
+Se elige uno de los seis:
 
-### 4.4 Ejecutar y leer los resultados
+| Opción | Algoritmo |
+|---|---|
+| `1` | FCFS: primero en llegar, primero en ser atendido. |
+| `2` | SJF: trabajo más corto primero (no apropiativo). |
+| `3` | Round Robin: pide el *quantum*, un entero mayor que 0. Si se pulsa Enter usa el actual (`2` al iniciar); los valores típicos son `2`, `4` y `6`. El quantum elegido queda como nuevo valor por defecto. |
+| `4` | Prioridades con desalojo (apropiativo). |
+| `5` | Prioridades sin desalojo (no apropiativo). |
+| `6` | SRTF: menor tiempo restante primero (opcional). |
+
+En Prioridades, **un número menor es una prioridad más alta** (`0` es la máxima). En el modo con desalojo, un proceso solo desaloja al que está en la CPU si su prioridad es **estrictamente** más alta; con la misma prioridad no hay desalojo.
+
+### 4.4 Leer los resultados
 
 Al ejecutar, el programa muestra:
 
-1. **Diagrama de Gantt** en texto: cada bloque es un proceso con su instante de inicio y fin; `IDLE` indica CPU ociosa.
-2. **Tabla por proceso:** llegada, ráfaga, inicio, fin, retorno, espera y respuesta.
-3. **Métricas del sistema:** retorno promedio, espera promedio, uso de CPU y cambios de contexto.
+1. **Diagrama de Gantt** en bloques: cada bloque es un proceso con sus instantes de inicio y fin debajo; `IDLE` indica CPU ociosa.
+2. **Tabla por proceso:** llegada, ráfaga, prioridad, inicio, fin, retorno, espera y respuesta.
+3. **Métricas del sistema:** retorno, espera y respuesta promedio, uso de CPU, tiempo ocioso, cambios de contexto y rendimiento.
+
+Al pie aparecen tres acciones: **`T`** muestra la **traza de estados** de cada proceso (Nuevo → Listo → Ejecutando → Terminado, con el instante de cada cambio); **`E`** exporta el resultado (4.7); **Enter** vuelve al menú de algoritmos.
 
 ⟦CAPTURA: Gantt y tabla de FCFS con el Conjunto 1⟧
 
-### 4.5 Comparar algoritmos
+### 4.5 Comparar algoritmos (opción 3)
 
-La opción de comparación ejecuta todos los algoritmos con la misma lista y muestra una **tabla comparativa**, **gráficos de barras** de las métricas y la **conclusión automática** con el mejor algoritmo.
+Ejecuta varios algoritmos con la **misma lista** y muestra una **tabla comparativa** ordenada de mejor a peor (el ganador se marca con ★), **gráficos de barras** de espera, retorno, respuesta y cambios de contexto, y la **conclusión automática**. Hay tres modos:
 
-**Cómo se elige el mejor algoritmo:** gana el de **menor espera promedio**. Si dos empatan, gana el de menor retorno promedio; si siguen empatados, el de menor respuesta promedio y, por último, el de menos cambios de contexto. Si empatan en todo, la conclusión informa el empate (por ejemplo, en el Conjunto 1 SRTF y Prioridades apropiativo dan exactamente los mismos valores).
+- **`1` Los 4 algoritmos obligatorios:** FCFS, SJF, Round Robin con el quantum actual y Prioridades en el modo actual (al iniciar: q = 2 y con desalojo).
+- **`2` Comparación completa, 8 variantes:** FCFS, SJF, Round Robin con q = 2, 4 y 6, Prioridades sin y con desalojo, y SRTF.
+- **`3` Personalizada:** se responde S/N para cada algoritmo y se pueden escribir varios quantums separados por coma (por ejemplo `2,4,6`). Hay que elegir al menos dos.
 
-Ejemplo con el Conjunto 2: entre FCFS, SJF, Round Robin (q = 4) y Prioridades apropiativo, gana **Prioridades apropiativo** con espera promedio **4,80** (SJF queda segundo con 6,60). Si también se incluye SRTF, gana **SRTF** con **4,00**.
+Al pie: **`G`** muestra el diagrama de Gantt de cada algoritmo, **`E`** exporta la comparación y **Enter** vuelve.
+
+**Cómo se elige el mejor algoritmo:** gana el de **menor espera promedio**. Si dos empatan, gana el de menor retorno promedio; si siguen empatados, el de menor respuesta promedio y, por último, el de menos cambios de contexto. Si empatan en todo, la conclusión informa el empate (por ejemplo, en el Conjunto 1 SRTF y Prioridades con desalojo dan exactamente los mismos valores).
+
+Ejemplo con el Conjunto 2: con los 4 obligatorios gana **Prioridades con desalojo**, con espera promedio **4,80** (SJF queda segundo con 6,60). En la comparación de 8 variantes gana **SRTF** con **4,00**.
 
 ⟦CAPTURA: tabla comparativa y gráfico de barras⟧
 
-### 4.6 Guardar la lista de procesos
+### 4.6 Configurar parámetros (opción 4)
 
-⟦PENDIENTE: confirmar con Franco si el menú incluye esta opción⟧ La lista actual se puede guardar en un archivo de texto con el mismo formato que se lee, por ejemplo para conservar una lista generada al azar.
+- **`1`: Quantum por defecto** de Round Robin, el que usan la opción 2 y los 4 obligatorios de la comparación.
+- **`2`: Modo por defecto de Prioridades**, con o sin desalojo, para los 4 obligatorios de la comparación.
+- **`3`: Activar o desactivar los colores.** Sirve si la consola muestra códigos raros como `[32m`.
+
+### 4.7 Exportar los resultados (opción 5 o tecla `E`)
+
+Guarda la última simulación o comparación. Se escribe el nombre del archivo y la extensión decide el formato:
+
+- **`.txt`:** informe legible con la tabla de cada algoritmo, sus métricas y, si hay varios, la comparación y la conclusión.
+- **`.csv`:** se abre con doble clic en Excel (en español), con una fila por proceso y un resumen por algoritmo con su posición.
+
+Ejemplo: `resultados_conjunto2.csv` queda en la carpeta desde la que se abrió el programa. Si la extensión no es `.txt` ni `.csv`, o la carpeta no existe, el programa lo avisa y no guarda nada.
+
 
 ---
 
@@ -274,11 +319,12 @@ Un quantum pequeño (`q = 2`) reduce el **tiempo promedio de respuesta** a **2,0
 | `build` dice «[ERROR] No se encontro el compilador cl.exe». | Se abrió la consola normal de Windows. | Abrir **x64 Native Tools Command Prompt for VS** desde el menú Inicio y repetir. |
 | `"vswhere.exe" no se reconoce…` al abrir la consola de las Build Tools. | Aviso del instalador de Visual Studio. | Se puede ignorar si después aparece «Environment initialized for: 'x64'». |
 | CMake Tools no muestra ningún kit de Visual Studio. | Las Build Tools se instalaron sin la carga de trabajo de C++. | Abrir el *Visual Studio Installer*, pulsar **Modificar** y marcar **Desarrollo para el escritorio con C++**. |
-| Las tildes o los recuadros se ven como símbolos raros. | La consola no está en UTF-8 (consolas antiguas). | Usar **Terminal de Windows** o Windows 11. ⟦PENDIENTE: confirmar que la interfaz activa UTF-8 al iniciar⟧ |
+| Las tildes o los recuadros se ven como símbolos raros. | La consola no está en UTF-8 (consolas antiguas). | El programa activa UTF-8 al iniciar; si aun así se ven mal, usar **Terminal de Windows** (Windows 11 la trae por defecto). |
 | «No se pudo abrir el archivo…» | La ruta está mal escrita o es relativa a otra carpeta. | Escribir la ruta completa (`C:\Simulador\data\conjunto1.txt`) o ejecutar el programa desde su propia carpeta. |
 | «Línea N: …» al cargar un archivo. | Esa línea tiene un dato inválido. | Leer el motivo, corregir la línea con el Bloc de notas y volver a cargar. Las demás líneas sí se cargaron. |
 | «El ID … ya apareció en una línea anterior». | Dos procesos con el mismo ID. | Cambiar uno de los ID. Se conserva el primero. |
 | «… debe ser un número entero, sin decimales». | Se escribió `2.5` o `2,5`. | Los tiempos son unidades enteras: usar `2` o `3`. |
+| Aparecen códigos como `[32m` o `[0m` en el texto. | La consola no interpreta colores (consolas antiguas). | Menú principal → `4` Configurar parámetros → `3` para desactivar los colores. |
 | Se rechaza el quantum. | Es 0, negativo o tiene letras. | Escribir un entero mayor que 0. |
 | «No hay procesos para simular». | La lista está vacía. | Cargar un archivo, crear procesos a mano o generarlos al azar. |
 | Windows bloquea el ejecutable («Windows protegió su PC»). | El programa no está firmado digitalmente. | **Más información → Ejecutar de todas formas**. |
