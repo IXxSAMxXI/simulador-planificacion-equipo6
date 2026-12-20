@@ -364,6 +364,8 @@ void showGanttChart(const ScheduleResult& result) {
         ++nextColor;
     }
 
+    // Ancho de cada bloque: lo que necesite el nombre o el número del eje, o
+    // 2 columnas por unidad de tiempo (tope 16), con un mínimo de 4.
     std::vector<std::size_t> boxWidths;
     boxWidths.reserve(result.gantt.size());
     for (const auto& slice : result.gantt) {
@@ -375,6 +377,8 @@ void showGanttChart(const ScheduleResult& result) {
         boxWidths.push_back(std::max({minForLabel, minForTime, scaled, std::size_t{4}}));
     }
 
+    // Reparte los bloques en filas de hasta 82 columnas; cada fila se dibuja
+    // con borde superior, nombres, borde inferior y eje de tiempos.
     constexpr std::size_t kMaxRowWidth = 82;
     std::size_t idx = 0;
     while (idx < result.gantt.size()) {

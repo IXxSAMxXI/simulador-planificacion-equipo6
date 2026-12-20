@@ -39,7 +39,7 @@ simulador-planificacion-equipo6/
 ├── docs/                     Formato de archivos, bitácora, manual, guion de la demo,
 │                             métricas (metricas.md), hoja validacion_metricas.xlsx,
 │                             borrador de la presentación y resultados esperados de RR y Prioridades
-└── tools/                    Scripts en Python que calculan esos resultados esperados
+└── tools/                    Scripts en Python: resultados esperados y prueba integrada del simulador
 ```
 
 ### Estado de los módulos
@@ -50,7 +50,7 @@ simulador-planificacion-equipo6/
 | `Utils/file_handler`, `Utils/process_generator`, `data/`, bitácora | José (Guardián) | Listo y probado |
 | `Core/algorithms/round_robin`, `Core/algorithms/priority`, `Core/algorithms/srtf` | Samuel (Estratega) | Listo y probado |
 | `Core/metrics`, `docs/metricas.md` y `docs/validacion_metricas.xlsx` | Paola (Analista) | Listo y probado |
-| `main.cpp`, `UI/interface`, `UI/results_display` | Franco (Diseñador) | Pendiente |
+| `main.cpp`, `UI/interface`, `UI/results_display` | Franco (Diseñador) | Listo y probado |
 | Manual de usuario, presentación y guion de la demo | José y Samuel | Borradores en `docs/`; faltan las capturas y los datos de la interfaz |
 
 **Convenciones acordadas:** en Round Robin, si un proceso llega en el mismo instante en que otro agota su quantum, entra primero el que llega. En Prioridades, el número menor es la prioridad más alta, y hay versión con y sin desalojo. El mejor algoritmo es el de menor espera promedio; si empatan se mira el retorno, luego la respuesta y luego los cambios de contexto.
@@ -64,7 +64,7 @@ simulador-planificacion-equipo6/
    - **Windows:** el de *Visual Studio Build Tools 2026* para **amd64 (x64)**.
    - **macOS:** el de **Clang** de las Command Line Tools de Xcode.
 4. Compilar con **F7** (*CMake: Build*).
-5. Elegir el ejecutable con *CMake: Set Launch/Debug Target* (`test_core`, `test_utils`, `test_turnos`, `test_metrics`, `demo_motor`, `demo_turnos` o, cuando exista, `simulador`) y correrlo con **Shift+F5**, o depurarlo con **Ctrl+F5**.
+5. Elegir el ejecutable con *CMake: Set Launch/Debug Target* (`test_core`, `test_utils`, `test_turnos`, `test_metrics`, `demo_motor`, `demo_turnos` o `simulador`) y correrlo con **Shift+F5**, o depurarlo con **Ctrl+F5**.
 
 **Por terminal**
 - **Windows** (*x64 Native Tools Command Prompt for VS 2026*): ejecutar `build`. Los ejecutables quedan en `bin\`.
@@ -80,7 +80,7 @@ simulador-planificacion-equipo6/
 
 ## 3. Resultados verificados
 
-Las cuatro pruebas deben pasar completas: `test_core` (90), `test_utils` (159), `test_turnos` (351) y `test_metrics` (447), **1047 comprobaciones** en total. Además, los 8 algoritmos (FCFS, SJF, RR con q = 1, 2 y 3, Prioridades con y sin desalojo y SRTF) se compararon contra una implementación de referencia independiente en 6000 listas de procesos aleatorias, sin ninguna diferencia. Los valores esperados de FCFS y SJF se calcularon a mano:
+Las cuatro pruebas deben pasar completas: `test_core` (90), `test_utils` (159), `test_turnos` (351) y `test_metrics` (447), **1047 comprobaciones** en total. Con el simulador ya compilado, `python tools/prueba_integrada.py` lo maneja como un usuario y coteja lo que exporta con los valores esperados (119 comprobaciones). Además, los 8 algoritmos (FCFS, SJF, RR con q = 1, 2 y 3, Prioridades con y sin desalojo y SRTF) se compararon contra una implementación de referencia independiente en 6000 listas de procesos aleatorias, sin ninguna diferencia. Los valores esperados de FCFS y SJF se calcularon a mano:
 
 | Conjunto | Algoritmo | Orden de ejecución (Gantt) | Retorno prom. | Espera prom. |
 |---|---|---|---|---|

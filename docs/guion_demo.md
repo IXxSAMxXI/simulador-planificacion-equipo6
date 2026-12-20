@@ -1,11 +1,12 @@
 # Guion de la demostración en vivo (15 minutos)
 
-**Equipo 6 · Coordina: José Oropeza (Guardián, responsable de la Fase 5)** · Borrador 0.2 · 19/12/2026
+**Equipo 6 · Coordina: José Oropeza (Guardián, responsable de la Fase 5)** · Borrador 0.3 · 19/12/2026
 
 Demostración de la semana 14 ante el Prof. Gustavo Lara Jr. Participan los cinco integrantes. Debe mostrar el simulador funcionando, la comparación de resultados, las conclusiones y las lecciones aprendidas (enunciado 11.4).
 
 > **Notas del borrador.**
-> - ⟦PENDIENTE⟧ marca lo que depende de la interfaz de Franco (`main.cpp` y `UI/`) o del ensayo. Las convenciones ya están acordadas (README) y las cifras de este guion se comprobaron el 19/12 con el código real de `main`.
+> - La interfaz de Franco ya está en `main` (PR #14). Las opciones del menú van entre paréntesis, por ejemplo **(menú 1 → 1)** = opción 1 del menú principal y luego opción 1. Todas las cifras y pasos se comprobaron el 19/12 con `bin\simulador.exe`.
+> - ⟦PENDIENTE⟧ marca solo lo que se decide en el ensayo o con el profesor.
 > - ⟦PENDIENTE: confirmar con el profesor⟧ si los 15 minutos incluyen las diapositivas o si la presentación va aparte. Este guion supone **15 minutos de demo en vivo**, con las diapositivas solo como apoyo al inicio y al cierre.
 
 ---
@@ -40,41 +41,42 @@ Demostración de la semana 14 ante el Prof. Gustavo Lara Jr. Participan los cinc
 
 ### Tramo 2 · José · 1:00 – 3:30 · Carga de procesos
 
-1. Cargar `data\conjunto1.txt`. Mostrar el archivo abierto en el Bloc de notas al lado: «un proceso por línea, ID, llegada, ráfaga y prioridad; las líneas con # son comentarios».
-2. Cargar `data\ejemplo_con_errores.txt`. Señalar que el programa **no se cierra**: lista las 7 líneas con error, con su número y el motivo, y carga las 3 válidas (P1, P4 y P7).
+1. Cargar el Conjunto 1 **(menú 1 → 1)**. Mostrar el archivo abierto en el Bloc de notas al lado: «un proceso por línea, ID, llegada, ráfaga y prioridad; las líneas con # son comentarios».
+2. Cargar el ejemplo con errores **(→ 4)**. Señalar que el programa **no se cierra**: lista las 7 líneas con error, con su número y el motivo, y pregunta si se cargan las 3 válidas (P1, P4 y P7); responder `S`.
    - Decir: «un dato con letras, una ráfaga de 0, un ID repetido o un decimal se informan uno por uno».
-3. Generar 5 procesos al azar con una semilla fija ⟦PENDIENTE: semilla elegida en el ensayo⟧ y mencionar que con la misma semilla sale la misma lista.
-4. Volver a cargar `conjunto1.txt` para el tramo siguiente.
+3. Generar procesos al azar **(→ 9)**: Enter en todos los rangos (5 procesos), `S` para que el primero llegue en t = 0 y semilla **6**. Sale P1 (0, 2, 3), P2 (4, 7, 4), P3 (4, 6, 1), P4 (8, 5, 3), P5 (8, 8, 1). Mencionar que con la misma semilla sale la misma lista.
+4. Volver a cargar el Conjunto 1 **(→ 1)** y salir al menú principal **(→ 0)**.
 
 ### Tramo 3 · Nadibeth · 3:30 – 6:00 · Motor, FCFS y SJF
 
-1. Ejecutar **FCFS** con el Conjunto 1. Leer el Gantt: P1 0-8, P2 8-12, P3 12-21, P4 21-26.
+1. Ejecutar **FCFS** con el Conjunto 1 **(menú 2 → 1)**. Leer el Gantt: P1 0-8, P2 8-12, P3 12-21, P4 21-26.
    - Cifras: retorno promedio **15,25**, espera promedio **8,75**.
-2. Ejecutar **SJF** con el mismo conjunto. El orden cambia a P1, P2, **P4**, P3.
+2. Ejecutar **SJF** con el mismo conjunto **(→ 2)**. El orden cambia a P1, P2, **P4**, P3.
    - Cifras: retorno **14,25**, espera **7,75**. «P4 deja de esperar detrás de P3, que es más largo».
-3. Cargar `conjunto3.txt` y ejecutar SJF para mostrar:
+3. Cargar el Conjunto 3 **(menú 1 → 3)** y ejecutar SJF **(menú 2 → 2)** para mostrar:
    - el tramo **IDLE** de 6 a 9 (nadie ha llegado);
    - el empate de t = 0 (P1 y P2 con ráfaga 3): gana el primero del archivo;
    - el uso de CPU **84,21 %** por esos 3 tiempos ociosos.
-4. Si da el tiempo, mostrar la traza de estados (Nuevo → Listo → Ejecutando → Terminado) ⟦PENDIENTE: confirmar que la interfaz la muestra⟧.
+4. Si da el tiempo, pulsar **`T`** en la pantalla de resultados para ver la traza de estados (Nuevo → Listo → Ejecutando → Terminado, con el instante de cada cambio).
 
 ### Tramo 4 · Samuel · 6:00 – 9:00 · Round Robin y Prioridades
 
-1. Cargar `conjunto1.txt`. Ejecutar **Round Robin con quantum 2** y luego con **quantum 4**.
+1. Cargar el Conjunto 1 **(menú 1 → 1)**. Ejecutar **Round Robin** **(menú 2 → 3)** con quantum `2` y luego con quantum `4`. El quantum elegido queda como valor por defecto (se ve en el estado del menú principal).
    - Con quantum 4: Gantt P1 0-4, P2 4-8, P3 8-12, P4 12-16, P1 16-20, P3 20-24, P4 24-25, P3 25-26; retorno **18,25**, espera **11,75**.
    - Con quantum 2: retorno **19,25**, espera **12,75**, respuesta **2,00**.
    - Mensaje: «con quantum más chico la respuesta mejora (2,00 contra 4,50), pero hay más cambios de contexto (12 contra 7)». Convención acordada: si un proceso llega justo cuando otro agota su quantum, entra primero el que llega.
-2. Cargar `conjunto2.txt` y ejecutar **Prioridades con desalojo** (el número menor es la prioridad más alta). Mostrar que P2 (prioridad 1) le quita la CPU a P1 en t = 2 y que en t = 8 P5, con la misma prioridad que P1, **no** lo desaloja. Retorno **9,60**, espera **4,80**.
-   - Para contrastar, sin desalojo: retorno **11,80**, espera **7,00**.
+2. Cargar el Conjunto 2 **(menú 1 → 2)** y ejecutar **Prioridades con desalojo** **(menú 2 → 4)** (el número menor es la prioridad más alta). Mostrar que P2 (prioridad 1) le quita la CPU a P1 en t = 2 y que en t = 8 P5, con la misma prioridad que P1, **no** lo desaloja. Retorno **9,60**, espera **4,80**.
+   - Para contrastar, sin desalojo **(→ 5)**: retorno **11,80**, espera **7,00**.
 3. Si sobra tiempo, mencionar **SRTF** (opcional, bonificación): en el Conjunto 2 da la menor espera de todos, **4,00**.
 
 ### Tramo 5 · Paola · 9:00 – 11:30 · Comparación y conclusión
 
-1. Con `conjunto2.txt` cargado, ejecutar la **comparación de algoritmos** ⟦PENDIENTE: confirmar con Franco qué algoritmos entran en la comparación⟧.
-2. Leer la tabla comparativa y el gráfico de barras:
-   - Si entran los 8 (incluidos SRTF y los tres quantum): gana **SRTF** con espera **4,00**, frente a 4,80 de Prioridades con desalojo.
-   - Si entran solo los 4 obligatorios (FCFS, SJF, Round Robin q = 4 y Prioridades con desalojo): gana **Prioridades con desalojo** con espera **4,80**, frente a 6,60 de SJF.
-   - En ambos casos la mayor espera es la de Round Robin q = 4 (**9,00**).
+1. Con el Conjunto 2 cargado, ejecutar la **comparación completa de 8 variantes** **(menú 3 → 2)**.
+2. Leer la tabla comparativa (el ganador lleva ★) y los gráficos de barras:
+   - Gana **SRTF** con espera **4,00**, frente a 4,80 de Prioridades con desalojo y 6,60 de SJF.
+   - La mayor espera es la de Round Robin q = 4 (**9,00**).
+   - Con los **4 obligatorios** **(menú 3 → 1)** gana **Prioridades con desalojo** con **4,80**. Ojo: ahí Round Robin usa el quantum actual; si en el tramo 4 quedó en 4, su espera es 9,00 (la mayor); con quantum 2 es 8,20 y la mayor pasa a ser la de FCFS (8,40).
+   - Pulsar **`G`** para ver los Gantt de todos si el profesor lo pide.
 3. Mostrar la **conclusión automática** y explicar el criterio: gana la **menor espera promedio**; si empatan, el menor retorno, luego la menor respuesta y luego menos cambios de contexto.
    - **No usar el Conjunto 1 para este tramo:** con los 8 algoritmos la conclusión es un empate entre SRTF y Prioridades con desalojo.
 4. Explicar en una frase cada métrica: retorno = fin − llegada; espera = retorno − ráfaga; respuesta = primera vez en la CPU − llegada; uso de CPU = ocupado ÷ total.
@@ -85,11 +87,12 @@ Demostración de la semana 14 ante el Prof. Gustavo Lara Jr. Participan los cinc
 Mostrar en vivo que nada cierra el programa:
 
 1. Escribir una letra en el menú principal → mensaje y vuelve a preguntar.
-2. Quantum `0` y luego `abc` → se rechaza.
+2. Quantum `0` y luego `abc` **(menú 4 → 1)** → se rechaza; luego escribir `2`.
 3. Crear a mano un proceso con un ID que ya existe → «Ya existe un proceso con el ID…».
-4. Cargar un archivo que no existe → «No se pudo abrir el archivo…».
+4. Cargar un archivo que no existe **(menú 1 → 5)**, por ejemplo `data\no_existe.txt` → «No se pudo abrir el archivo… Verifique la ruta y que el archivo exista».
+5. Si sobra tiempo, exportar la última comparación **(menú 5)** a `resultados.csv` y abrirlo en Excel.
 
-Cerrar con: «colores, tildes y Gantt en consola de Windows» ⟦PENDIENTE: confirmar colores ANSI y UTF-8⟧.
+Cerrar con: «colores, tildes y Gantt en la consola de Windows, sin bibliotecas externas». El programa activa UTF-8 y los colores al iniciar; si la consola del equipo de la demo muestra códigos raros, apagarlos en **(menú 4 → 3)**.
 
 ### Tramo 7 · José · 13:00 – 14:00 · Conclusiones y lecciones
 
